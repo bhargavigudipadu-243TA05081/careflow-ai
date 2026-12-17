@@ -4,6 +4,8 @@ import sqlite3, json, uuid, os, io, random
 from datetime import datetime, date, timedelta
 import pandas as pd
 import numpy as np
+import streamlit.components.v1 as components
+from streamlit_mic_recorder import speech_to_text
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(APP_DIR, "careflow.db")
@@ -159,12 +161,64 @@ def page_header(title, desc):
     st.title(title)
     st.caption(desc)
 
+
+# A visual banner changes whenever a different CareFlow module is selected.
+DOMAIN_VISUALS = {
+    "Overview Dashboard": ("Care journey overview", "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=85"),
+    "1. Patient Registration": ("Patient registration", "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1600&q=85"),
+    "2. Symptom & Voice Assistant": ("Voice-enabled patient support", "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1600&q=85"),
+    "3. Medical Records & Report Scanner": ("Digital medical records", "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1600&q=85"),
+    "4. Hospital Journey Tracker": ("Hospital journey tracking", "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1600&q=85"),
+    "5. Doctor Handover & Care Coordination": ("Care team coordination", "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=1600&q=85"),
+    "6. Discharge Assistant": ("Safe discharge planning", "https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1600&q=85"),
+    "7. Post-Discharge & Caregiver": ("Recovery and caregiver support", "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=1600&q=85"),
+    "8. Continuity Score & Alerts": ("Continuity of care", "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1600&q=85"),
+    "Synthea Dataset Management": ("Healthcare data management", "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=1600&q=85"),
+    "ML Model Training": ("AI and healthcare analytics", "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=85"),
+    "Reports & Settings": ("Reports and insights", "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=85"),
+}
+
+DOMAIN_COPY = {
+    "Overview Dashboard": "Welcome to CareFlow AI. Review the patient journey, hospital activity, and continuity of care.",
+    "1. Patient Registration": "Patient registration. Create and manage patient profiles and appointments.",
+    "2. Symptom & Voice Assistant": "Symptom and voice assistant. Share symptoms using your voice or by typing. A department suggestion is for human review only.",
+    "3. Medical Records & Report Scanner": "Medical records. Upload and review patient reports and linked records.",
+    "4. Hospital Journey Tracker": "Hospital journey tracker. Follow queues, consultations, investigations, treatment, and discharge.",
+    "5. Doctor Handover & Care Coordination": "Doctor handover. Review pending tasks and coordinate the care team.",
+    "6. Discharge Assistant": "Discharge assistant. Prepare a draft summary and care checklist for clinician approval.",
+    "7. Post-Discharge & Caregiver": "Post-discharge care. Follow reminders, appointments, and caregiver updates.",
+    "8. Continuity Score & Alerts": "Continuity score and alerts. Review incomplete care activities and workflow alerts.",
+    "Synthea Dataset Management": "Dataset management. Import and inspect synthetic healthcare data.",
+    "ML Model Training": "Machine learning. Explore demonstration models and workflow analytics.",
+    "Reports & Settings": "Reports and settings. Review reports and configure the demonstration."
+}
+
+def render_domain_banner(selected_page, spoken_language):
+    title, image_url = DOMAIN_VISUALS.get(selected_page, ("CareFlow AI", DOMAIN_VISUALS["Overview Dashboard"][1]))
+    voice_copy = DOMAIN_COPY.get(selected_page, "Welcome to CareFlow AI.")
+    lang = {"English": "en-US", "Telugu": "te-IN", "Hindi": "hi-IN"}.get(spoken_language, "en-US")
+    banner = f"""
+    <div style="position:relative;min-height:190px;border-radius:20px;overflow:hidden;margin:4px 0 22px;
+      background:linear-gradient(90deg,rgba(4,12,25,.94),rgba(4,12,25,.48)),url('{image_url}') center/cover;">
+      <div style="padding:25px 28px;max-width:850px;">
+        <div style="color:#65dca5;font-size:12px;font-weight:800;letter-spacing:2px;">CAREFLOW AI • YOUR CARE JOURNEY</div>
+        <div style="color:white;font-size:27px;font-weight:800;margin:8px 0;">{title}</div>
+        <div style="color:#e4efff;font-size:14px;">{voice_copy}</div>
+        <button onclick="const u=new SpeechSynthesisUtterance({json.dumps(voice_copy)});u.lang='{lang}';window.speechSynthesis.cancel();window.speechSynthesis.speak(u);"
+          style="margin-top:15px;background:linear-gradient(100deg,#176bb2,#168b79);border:1px solid #67c7ff;
+          color:white;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;">🔊 Listen to this section</button>
+      </div>
+    </div>
+    """
+    components.html(banner, height=220)
+
 init_db()
 
 with st.sidebar:
     st.markdown("## 🏥 CareFlow AI")
     st.caption("Hospital Journey & Continuity of Care")
     role = st.selectbox("Demo role", ["Administrator","Doctor","Hospital Staff","Patient","Caregiver"])
+    voice_language = st.selectbox("Assistant voice", ["English", "Telugu", "Hindi"], key="assistant_voice_language")
     page = st.radio("Navigation", [
         "Overview Dashboard","1. Patient Registration","2. Symptom & Voice Assistant",
         "3. Medical Records & Report Scanner","4. Hospital Journey Tracker",
@@ -174,6 +228,8 @@ with st.sidebar:
     ])
     st.divider()
     st.caption("Prototype uses synthetic demo data. Not for clinical use.")
+
+render_domain_banner(page, voice_language)
 
 opts = patient_options()
 pids = list(opts.values())
@@ -251,9 +307,26 @@ elif page == "2. Symptom & Voice Assistant":
     else:
         chosen = st.selectbox("Select patient", list(opts.keys()), key="sym_patient")
         pid = opts[chosen]
-        symptoms = st.text_area("Describe symptoms", placeholder="Example: headache and fever since yesterday")
-        language = st.selectbox("Preferred language",["English","Telugu","Hindi"])
-        st.caption("Voice input can be added by the browser if speech recognition is supported. Text entry works in this prototype.")
+        language = st.selectbox("Preferred language",["English","Telugu","Hindi"], key="symptom_language")
+        speech_code = {"English": "en-US", "Telugu": "te-IN", "Hindi": "hi-IN"}[language]
+        st.markdown("#### 🎙️ Speak or type your symptoms")
+        spoken_text = speech_to_text(
+            language=speech_code,
+            start_prompt="🎙️ Start speaking",
+            stop_prompt="⏹️ Stop recording",
+            just_once=True,
+            use_container_width=True,
+            key=f"symptom_voice_{language}"
+        )
+        if spoken_text:
+            st.session_state["symptoms_text"] = spoken_text
+            st.success("Voice captured. Please check the text before submitting.")
+        symptoms = st.text_area(
+            "Your symptoms",
+            placeholder="Example: headache and fever since yesterday",
+            key="symptoms_text"
+        )
+        st.caption("Voice recognition depends on browser support and microphone permission. Please review the captured text. This tool does not diagnose.")
         if st.button("Assess symptoms for department suggestion"):
             s = symptoms.lower()
             if any(x in s for x in ["chest pain","difficulty breathing","unconscious","severe bleeding"]):
