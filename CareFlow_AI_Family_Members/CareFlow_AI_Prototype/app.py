@@ -1,0 +1,929 @@
+
+import streamlit as st
+import sqlite3, json, uuid, os, io, random
+from datetime import datetime, date, timedelta
+import pandas as pd
+import numpy as np
+import streamlit.components.v1 as components
+from streamlit_mic_recorder import speech_to_text
+
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(APP_DIR, "careflow.db")
+
+st.set_page_config(page_title="CareFlow AI", page_icon="🏥", layout="wide")
+
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root { --bg:#080d18; --panel:#101a2b; --ink:#f4f8ff; --muted:#c0cee0; --blue:#48a7ff; --green:#39d98a; --line:#29435f; }
+html, body, [class*="css"] { font-family:'DM Sans',sans-serif; color:var(--ink)!important; }
+.stApp { background:radial-gradient(circle at 80% 0%,#102b48 0%,#080d18 45%); color:var(--ink)!important; }
+[data-testid="stHeader"] { background:rgba(8,13,24,.94); }
+.block-container { padding-top:1.8rem; padding-bottom:3rem; max-width:1450px; }
+h1,h2,h3,h4,h5,h6 { font-family:'Manrope',sans-serif!important; color:#f5f9ff!important; letter-spacing:-.025em; }
+h1 {font-size:2.1rem!important;font-weight:800!important}
+h2 {font-size:1.45rem!important;font-weight:750!important}
+h3 {font-size:1.12rem!important;font-weight:700!important}
+[data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,[data-testid="stCaptionContainer"],
+.stCaption,small {color:#c0cee0!important}
+[data-testid="stSidebar"] {background:#0d1727;border-right:1px solid #263b56}
+[data-testid="stSidebar"] * {color:#edf5ff!important}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {color:#55b4ff!important}
+[data-testid="stMetric"] {background:linear-gradient(145deg,#14243a,#101a2b);border:1px solid #294766;padding:17px 18px;border-radius:18px;box-shadow:0 7px 22px rgba(0,0,0,.22)}
+[data-testid="stMetricLabel"] {color:#c0cee0!important;font-weight:600}
+[data-testid="stMetricValue"] {color:#57b4ff!important;font-family:'Manrope',sans-serif}
+[data-testid="stMetricDelta"] {color:#39d98a!important}
+.stButton>button,.stDownloadButton>button {border:1px solid #3295e8;border-radius:12px;padding:.58rem 1rem;background:linear-gradient(110deg,#176bb2,#168b79);color:#fff!important;font-weight:700;box-shadow:0 5px 14px rgba(20,125,180,.2)}
+.stButton>button:hover,.stDownloadButton>button:hover {border-color:#54e2a0;background:linear-gradient(110deg,#2187d5,#16a078);color:#fff!important;transform:translateY(-1px)}
+.stButton>button:disabled {background:#26364a!important;color:#91a2b8!important}
+.stTextInput label,.stTextArea label,.stNumberInput label,.stDateInput label,.stSelectbox label,.stMultiSelect label,.stRadio label,.stCheckbox label,.stFileUploader label {color:#e4efff!important}
+.stTextInput input,.stTextArea textarea,.stNumberInput input,.stDateInput input,[data-baseweb="select"]>div {color:#f5f9ff!important;-webkit-text-fill-color:#f5f9ff!important;background:#111f33!important;border:1px solid #385574!important;border-radius:11px!important}
+.stTextInput input::placeholder,.stTextArea textarea::placeholder {color:#a9bbd0!important;-webkit-text-fill-color:#a9bbd0!important}
+[data-baseweb="select"] * {color:#f5f9ff!important}
+[data-baseweb="popover"],[data-baseweb="menu"],[role="listbox"] {background:#14243a!important;color:#f5f9ff!important}
+[role="option"] {color:#f5f9ff!important}
+[data-testid="stDataFrame"],[data-testid="stTable"] {border:1px solid #2b4562;border-radius:14px;overflow:hidden}
+[data-testid="stDataFrame"] * {color:#eaf3ff!important}
+div[data-testid="stExpander"] {background:#101d30;border:1px solid #2a4562;border-radius:14px}
+div[data-testid="stExpander"] summary {color:#f4f8ff!important}
+[data-testid="stForm"] {background:#101d30;padding:18px;border:1px solid #2a4562;border-radius:18px}
+.stAlert {border-radius:14px}
+hr {border-color:#2a405b!important}
+a {color:#66bdff!important}
+a:hover {color:#52e2a0!important}
+[data-testid="stFileUploader"] {background:#101d30;border:1px dashed #3c668b;border-radius:14px;padding:10px}
+[data-testid="stFileUploader"] * {color:#eaf3ff!important}
+[data-testid="stProgressBar"]>div>div {background:#39d98a!important}
+</style>
+""", unsafe_allow_html=True)
+
+
+def db():
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    with db() as c:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS patients(
+            patient_id TEXT PRIMARY KEY, name TEXT, age INTEGER, gender TEXT,
+            phone TEXT, address TEXT, medical_history TEXT, created_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS appointments(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT, appt_date TEXT,
+            department TEXT, status TEXT, notes TEXT
+        );
+        CREATE TABLE IF NOT EXISTS records(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT, record_type TEXT,
+            title TEXT, details TEXT, created_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS queue(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT, department TEXT,
+            priority TEXT, arrival_time TEXT, wait_minutes INTEGER, status TEXT
+        );
+        CREATE TABLE IF NOT EXISTS tasks(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT, task TEXT,
+            category TEXT, due_date TEXT, status TEXT, owner TEXT
+        );
+        CREATE TABLE IF NOT EXISTS handovers(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT, summary TEXT,
+            pending_items TEXT, acknowledged INTEGER DEFAULT 0, created_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS alerts(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT, message TEXT,
+            severity TEXT, status TEXT, created_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS caregivers(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id TEXT, name TEXT,
+            relationship TEXT, phone TEXT, access_notes TEXT
+        );
+        CREATE TABLE IF NOT EXISTS family_members(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            owner_username TEXT NOT NULL,
+            patient_id TEXT NOT NULL UNIQUE,
+            member_label TEXT NOT NULL,
+            created_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS dataset_imports(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, filename TEXT, table_name TEXT,
+            rows_imported INTEGER, imported_at TEXT
+        );
+        """)
+        count = c.execute("SELECT COUNT(*) FROM patients").fetchone()[0]
+        if count == 0:
+            seed_demo(c)
+
+def seed_demo(c):
+    names = ["Ravi Kumar","Anita Sharma","Suresh Reddy","Meena Rao","Arjun Das",
+             "Lakshmi Devi","Kiran Patel","Fatima Khan","Vikram Singh","Priya Nair",
+             "Manoj Gupta","Divya Iyer","Rahul Verma","Sita Kumari","Naveen Raju"]
+    depts = ["General Medicine","Cardiology","Orthopedics","Dermatology","Neurology"]
+    for i, name in enumerate(names, 1):
+        pid = f"CF{1000+i}"
+        c.execute("INSERT INTO patients VALUES(?,?,?,?,?,?,?,?)",
+                  (pid,name,random.randint(18,78),random.choice(["Female","Male","Other"]),
+                   f"9{random.randint(100000000,999999999)}","Demo City",
+                   random.choice(["Hypertension","No major history recorded","Type 2 diabetes","Asthma"]),
+                   datetime.now().isoformat(timespec="seconds")))
+        c.execute("INSERT INTO appointments(patient_id,appt_date,department,status,notes) VALUES(?,?,?,?,?)",
+                  (pid,(date.today()+timedelta(days=random.randint(-5,10))).isoformat(),
+                   random.choice(depts),random.choice(["Scheduled","Completed","Missed"]),"Demo appointment"))
+        c.execute("INSERT INTO tasks(patient_id,task,category,due_date,status,owner) VALUES(?,?,?,?,?,?)",
+                  (pid,"Follow-up appointment","Follow-up",(date.today()+timedelta(days=random.randint(-3,8))).isoformat(),
+                   random.choice(["Pending","Completed"]), "Hospital staff"))
+        c.execute("INSERT INTO records(patient_id,record_type,title,details,created_at) VALUES(?,?,?,?,?)",
+                  (pid,"Encounter","Consultation record","Synthetic demonstration encounter",datetime.now().isoformat(timespec="seconds")))
+        if i % 3 == 0:
+            c.execute("INSERT INTO queue(patient_id,department,priority,arrival_time,wait_minutes,status) VALUES(?,?,?,?,?,?)",
+                      (pid,random.choice(depts),random.choice(["Normal","Urgent"]),
+                       datetime.now().isoformat(timespec="minutes"),random.randint(5,90),"Waiting"))
+    c.commit()
+
+def q(sql, params=()):
+    with db() as c:
+        return pd.read_sql_query(sql, c, params=params)
+
+def execute(sql, params=()):
+    with db() as c:
+        cur = c.execute(sql, params)
+        c.commit()
+        return cur.lastrowid
+
+def patient_options():
+    df = q("SELECT patient_id, name FROM patients ORDER BY name")
+    return {f"{r.patient_id} — {r.name}": r.patient_id for r in df.itertuples()}
+
+def continuity(patient_id):
+    tasks = q("SELECT status FROM tasks WHERE patient_id=?", (patient_id,))
+    if tasks.empty:
+        return 0, 0, 0
+    total = len(tasks)
+    completed = int((tasks["status"] == "Completed").sum())
+    return round(100*completed/total), completed, total
+
+def page_header(title, desc):
+    st.title(title)
+    st.caption(desc)
+
+
+# A visual banner changes whenever a different CareFlow module is selected.
+DOMAIN_VISUALS = {
+    "Overview Dashboard": ("Care journey overview", "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=85"),
+    "1. Patient Registration": ("Patient registration", "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1600&q=85"),
+    "2. Symptom & Voice Assistant": ("Voice-enabled patient support", "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1600&q=85"),
+    "3. Medical Records & Report Scanner": ("Digital medical records", "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1600&q=85"),
+    "4. Hospital Journey Tracker": ("Hospital journey tracking", "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1600&q=85"),
+    "5. Doctor Handover & Care Coordination": ("Care team coordination", "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&w=1600&q=85"),
+    "6. Discharge Assistant": ("Safe discharge planning", "https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1600&q=85"),
+    "7. Post-Discharge & Caregiver": ("Recovery and caregiver support", "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=1600&q=85"),
+    "8. Continuity Score & Alerts": ("Continuity of care", "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1600&q=85"),
+    "Synthea Dataset Management": ("Healthcare data management", "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=1600&q=85"),
+    "ML Model Training": ("AI and healthcare analytics", "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=85"),
+    "Reports & Settings": ("Reports and insights", "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=85"),
+}
+
+DOMAIN_COPY = {
+    "Overview Dashboard": "Welcome to CareFlow AI. Review the patient journey, hospital activity, and continuity of care.",
+    "1. Patient Registration": "Patient registration. Create and manage patient profiles and appointments.",
+    "2. Symptom & Voice Assistant": "Symptom and voice assistant. Share symptoms using your voice or by typing. A department suggestion is for human review only.",
+    "3. Medical Records & Report Scanner": "Medical records. Upload and review patient reports and linked records.",
+    "4. Hospital Journey Tracker": "Hospital journey tracker. Follow queues, consultations, investigations, treatment, and discharge.",
+    "5. Doctor Handover & Care Coordination": "Doctor handover. Review pending tasks and coordinate the care team.",
+    "6. Discharge Assistant": "Discharge assistant. Prepare a draft summary and care checklist for clinician approval.",
+    "7. Post-Discharge & Caregiver": "Post-discharge care. Follow reminders, appointments, and caregiver updates.",
+    "8. Continuity Score & Alerts": "Continuity score and alerts. Review incomplete care activities and workflow alerts.",
+    "Synthea Dataset Management": "Dataset management. Import and inspect synthetic healthcare data.",
+    "ML Model Training": "Machine learning. Explore demonstration models and workflow analytics.",
+    "Reports & Settings": "Reports and settings. Review reports and configure the demonstration."
+}
+
+def render_domain_banner(selected_page, spoken_language):
+    title, image_url = DOMAIN_VISUALS.get(selected_page, ("CareFlow AI", DOMAIN_VISUALS["Overview Dashboard"][1]))
+    voice_copy = DOMAIN_COPY.get(selected_page, "Welcome to CareFlow AI.")
+    lang = {"English": "en-US", "Telugu": "te-IN", "Hindi": "hi-IN"}.get(spoken_language, "en-US")
+    banner = f"""
+    <div style="position:relative;min-height:190px;border-radius:20px;overflow:hidden;margin:4px 0 22px;
+      background:linear-gradient(90deg,rgba(4,12,25,.94),rgba(4,12,25,.48)),url('{image_url}') center/cover;">
+      <div style="padding:25px 28px;max-width:850px;">
+        <div style="color:#65dca5;font-size:12px;font-weight:800;letter-spacing:2px;">CAREFLOW AI • YOUR CARE JOURNEY</div>
+        <div style="color:white;font-size:27px;font-weight:800;margin:8px 0;">{title}</div>
+        <div style="color:#e4efff;font-size:14px;">{voice_copy}</div>
+        <button onclick="const u=new SpeechSynthesisUtterance({json.dumps(voice_copy)});u.lang='{lang}';window.speechSynthesis.cancel();window.speechSynthesis.speak(u);"
+          style="margin-top:15px;background:linear-gradient(100deg,#176bb2,#168b79);border:1px solid #67c7ff;
+          color:white;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;">🔊 Listen to this section</button>
+      </div>
+    </div>
+    """
+    components.html(banner, height=220)
+
+init_db()
+
+# Demo login accounts. Replace with secure authentication before handling real patient data.
+DEMO_ACCOUNTS = {
+    "admin": ("admin123", "Admin"),
+    "doctor": ("doctor123", "Doctor"),
+    "staff": ("staff123", "Hospital Staff"),
+    "patient": ("patient123", "Patient"),
+    "caregiver": ("caregiver123", "Caregiver"),
+}
+
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+    st.markdown("""
+    <style>
+    [data-testid="stAppViewContainer"] {background: radial-gradient(circle at 8% 8%, #203c70 0%, #101b38 38%, #080f20 78%);}
+    .login-shell {max-width:1080px;margin:3vh auto 1rem;border:1px solid rgba(255,255,255,.18);border-radius:30px;overflow:hidden;
+      background:rgba(13,24,48,.82);box-shadow:0 28px 90px rgba(0,0,0,.48);backdrop-filter:blur(18px);}
+    .login-hero {min-height:440px;padding:42px 38px;display:flex;flex-direction:column;justify-content:space-between;
+      background:linear-gradient(145deg,rgba(13,31,66,.25),rgba(8,16,35,.88)),url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=90') center/cover;}
+    .login-kicker {display:inline-block;width:max-content;padding:8px 13px;border-radius:30px;background:rgba(83,205,171,.18);border:1px solid rgba(110,240,204,.4);color:#a8ffe0;font-size:12px;font-weight:800;letter-spacing:2px;}
+    .login-title {font-family:Manrope,sans-serif;font-size:clamp(32px,4vw,48px);line-height:1.12;font-weight:850;color:#fff;margin-top:18px;text-shadow:0 3px 18px rgba(0,0,0,.35);}
+    .login-sub {font-size:16px;line-height:1.7;color:#e4efff;max-width:460px;margin-top:14px;}
+    .login-chip {display:inline-block;margin:6px 6px 0 0;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#f4f8ff;font-size:12px;}
+    .login-form-panel {padding:34px 30px;background:linear-gradient(160deg,rgba(24,39,72,.97),rgba(12,21,42,.98));min-height:440px;}
+    .login-form-panel h3 {font-size:25px!important;color:#fff!important;margin-bottom:4px;}
+    </style>
+    <div class="login-shell"><div class="login-hero">
+      <div><div class="login-kicker">CARE • CONNECT • CONTINUE</div>
+      <div class="login-title">Healthcare that<br>stays connected.</div>
+      <div class="login-sub">One simple place to manage your hospital journey, connect with your care team and stay informed at every step.</div></div>
+      <div><span class="login-chip">✦ Personal care journey</span><span class="login-chip">✦ AI voice assistance</span><span class="login-chip">✦ Connected care team</span></div>
+    </div></div>
+    """, unsafe_allow_html=True)
+    left, center, right = st.columns([0.7,1.1,0.7])
+    with center:
+        st.markdown("### Welcome back")
+        st.caption("Sign in to continue to your CareFlow AI workspace.")
+        with st.form("careflow_login_form"):
+            username = st.text_input("Username or email", placeholder="Enter your username or email")
+            password = st.text_input("Password", type="password", placeholder="Enter your password")
+            submitted = st.form_submit_button("Continue securely  →", use_container_width=True)
+        if submitted:
+            account = DEMO_ACCOUNTS.get(username.strip().lower())
+            if account and password == account[0]:
+                st.session_state.authenticated = True
+                st.session_state.logged_in_role = account[1]
+                st.session_state.logged_in_username = username.strip().lower()
+                st.rerun()
+            else:
+                st.error("We couldn't verify those demo credentials. Please check them and try again.")
+        st.markdown("<div style='text-align:center;color:#b8c9e4;font-size:12px;margin:12px 0'>DEMO ACCESS</div>", unsafe_allow_html=True)
+        with st.expander("View demo login credentials"):
+            st.markdown("""<div style='line-height:2;color:#e6f1ff'>
+            <b>Admin</b>: <code>admin</code> / <code>admin123</code><br>
+            <b>Doctor</b>: <code>doctor</code> / <code>doctor123</code><br>
+            <b>Hospital Staff</b>: <code>staff</code> / <code>staff123</code><br>
+            <b>Patient</b>: <code>patient</code> / <code>patient123</code><br>
+            <b>Caregiver</b>: <code>caregiver</code> / <code>caregiver123</code>
+            </div>""", unsafe_allow_html=True)
+        st.info("This version uses demo accounts. Patient self-registration, email verification and password recovery need a connected authentication backend.")
+    st.stop()
+
+# Role-specific navigation. These are demonstration roles; production authentication
+# and server-side authorization must be added before using real patient information.
+ALL_PAGES = [
+    "Overview Dashboard", "1. Patient Registration", "2. Symptom & Voice Assistant",
+    "3. Medical Records & Report Scanner", "4. Hospital Journey Tracker",
+    "5. Doctor Handover & Care Coordination", "6. Discharge Assistant",
+    "7. Post-Discharge & Caregiver", "8. Continuity Score & Alerts",
+    "Synthea Dataset Management", "ML Model Training", "Reports & Settings"
+]
+ROLE_PAGES = {
+    "Admin": ALL_PAGES,
+    "Doctor": ["Overview Dashboard", "2. Symptom & Voice Assistant", "3. Medical Records & Report Scanner",
+               "4. Hospital Journey Tracker", "5. Doctor Handover & Care Coordination",
+               "6. Discharge Assistant", "8. Continuity Score & Alerts"],
+    "Hospital Staff": ["Overview Dashboard", "1. Patient Registration", "4. Hospital Journey Tracker",
+                       "5. Doctor Handover & Care Coordination", "7. Post-Discharge & Caregiver",
+                       "8. Continuity Score & Alerts"],
+    "Patient": ["Overview Dashboard", "Family Members", "2. Symptom & Voice Assistant", "3. Medical Records & Report Scanner",
+                "4. Hospital Journey Tracker", "7. Post-Discharge & Caregiver"],
+    "Caregiver": ["Overview Dashboard", "3. Medical Records & Report Scanner",
+                  "4. Hospital Journey Tracker", "7. Post-Discharge & Caregiver",
+                  "8. Continuity Score & Alerts"]
+}
+
+with st.sidebar:
+    st.markdown("## 🏥 CareFlow AI")
+    st.caption("Hospital Journey & Continuity of Care")
+    role = st.session_state.logged_in_role
+    st.success(f"Signed in as {role}")
+    if st.button("Log out", use_container_width=True):
+        for _key in ["authenticated", "logged_in_role", "logged_in_username", "active_patient_id"]:
+            st.session_state.pop(_key, None)
+        st.session_state.authenticated = False
+        st.rerun()
+    voice_language = st.selectbox("Assistant voice", ["English", "Telugu", "Hindi"], key="assistant_voice_language")
+    all_patient_options = patient_options()
+    if role == "Patient":
+        owner = st.session_state.get("logged_in_username", "patient")
+        with db() as conn:
+            linked = conn.execute("SELECT patient_id, member_label FROM family_members WHERE owner_username=? ORDER BY id", (owner,)).fetchall()
+            if not linked:
+                first = q("SELECT patient_id, name FROM patients ORDER BY created_at LIMIT 1")
+                if not first.empty:
+                    pid = str(first.iloc[0]["patient_id"])
+                    conn.execute("INSERT OR IGNORE INTO family_members(owner_username,patient_id,member_label,created_at) VALUES(?,?,?,?)", (owner,pid,"Primary profile",datetime.now().isoformat(timespec="seconds")))
+                    linked = conn.execute("SELECT patient_id, member_label FROM family_members WHERE owner_username=? ORDER BY id", (owner,)).fetchall()
+        family_options = {r["member_label"]: r["patient_id"] for r in linked}
+        if family_options:
+            chosen_label = st.selectbox("Active family profile", list(family_options.keys()), key="family_profile_switcher")
+            st.session_state["active_patient_id"] = family_options[chosen_label]
+        else:
+            st.session_state.pop("active_patient_id", None)
+    elif role == "Caregiver" and all_patient_options:
+        selected_account = st.selectbox("Linked patient", list(all_patient_options.keys()), key="caregiver_account")
+        st.session_state["active_patient_id"] = all_patient_options[selected_account]
+    else:
+        st.session_state.pop("active_patient_id", None)
+    st.divider()
+    st.markdown("**Your workspace**")
+    page = st.radio("Navigation", ROLE_PAGES[role], key=f"navigation_{role}")
+    st.divider()
+    st.caption(f"Signed-in account: {st.session_state.get('logged_in_username', 'demo')}")
+    st.caption("Demo authentication only. Use synthetic data until secure authentication is configured.")
+
+# Apply a full-page photographic background that changes with the selected module.
+# A dark overlay keeps all text and controls readable over the image.
+_active_visual = DOMAIN_VISUALS.get(page, DOMAIN_VISUALS["Overview Dashboard"])
+_active_bg = _active_visual[1]
+st.markdown(f"""
+<style>
+.stApp {{
+  background: linear-gradient(115deg, rgba(3,10,22,.91) 0%, rgba(5,16,31,.78) 52%, rgba(3,12,24,.86) 100%),
+              url('{_active_bg}') center center / cover fixed no-repeat !important;
+}}
+[data-testid="stAppViewContainer"] {{
+  background: transparent !important;
+}}
+[data-testid="stMain"] {{
+  background: transparent !important;
+}}
+.block-container {{
+  background: rgba(5, 13, 26, .48);
+  border: 1px solid rgba(126, 183, 225, .12);
+  border-radius: 22px;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  margin-top: 1rem;
+  padding: 1.8rem 2rem 3rem;
+}}
+[data-testid="stSidebar"] {{
+  background: rgba(5, 13, 26, .94) !important;
+  backdrop-filter: blur(14px);
+}}
+</style>
+""", unsafe_allow_html=True)
+
+
+# Premium glassmorphism dashboard styling inspired by the supplied reference.
+st.markdown("""
+<style>
+:root { --cf-blue:#28a8ff; --cf-cyan:#37d7ff; --cf-green:#36e0a0; }
+.stApp {
+ background: radial-gradient(ellipse at 12% 8%,rgba(18,83,185,.42),transparent 38%),
+             radial-gradient(ellipse at 88% 85%,rgba(0,175,210,.20),transparent 35%),
+             linear-gradient(135deg,#020611 0%,#07142b 48%,#020712 100%) !important;
+}
+[data-testid="stAppViewContainer"] { background:transparent!important; }
+[data-testid="stMain"] { background:transparent!important; }
+.block-container {
+ max-width:1600px!important; padding:1.4rem 1.7rem 2.8rem!important;
+ background:rgba(3,9,22,.58)!important;
+ border:1px solid rgba(112,184,255,.22)!important;
+ border-radius:26px!important;
+ box-shadow:0 24px 80px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08)!important;
+ backdrop-filter:blur(18px)!important; -webkit-backdrop-filter:blur(18px)!important;
+}
+[data-testid="stSidebar"] {
+ background:linear-gradient(180deg,rgba(7,15,32,.98),rgba(10,25,53,.96))!important;
+ border-right:1px solid rgba(87,166,255,.25)!important;
+}
+[data-testid="stSidebar"] > div:first-child { background:transparent!important; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 { color:#f6fbff!important; letter-spacing:-.04em; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { padding:7px 10px!important; border-radius:12px!important; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background:rgba(48,151,255,.16)!important; }
+[data-testid="stMetric"] {
+ background:linear-gradient(145deg,rgba(26,48,83,.86),rgba(8,20,42,.88))!important;
+ border:1px solid rgba(91,169,255,.32)!important; border-radius:20px!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.09)!important;
+ padding:18px!important; min-height:112px;
+}
+[data-testid="stMetricLabel"] { color:#c4d8f3!important; }
+[data-testid="stMetricValue"] { color:#57c5ff!important; font-weight:800!important; }
+[data-testid="stMetricDelta"] { color:#49e4a8!important; }
+[data-testid="stVerticalBlockBorderWrapper"] > div {
+ background:linear-gradient(145deg,rgba(22,39,69,.74),rgba(7,17,36,.78))!important;
+ border:1px solid rgba(113,174,235,.22)!important; border-radius:19px!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+[data-testid="stExpander"] { background:rgba(12,27,51,.78)!important; border:1px solid rgba(92,157,221,.28)!important; border-radius:16px!important; }
+.stButton>button,.stDownloadButton>button {
+ border:1px solid rgba(83,190,255,.65)!important; border-radius:999px!important;
+ background:linear-gradient(105deg,#087bd0,#087e83)!important; color:#fff!important;
+ padding:.62rem 1.15rem!important; font-weight:750!important;
+ box-shadow:0 7px 22px rgba(0,132,220,.24)!important; transition:all .2s ease!important;
+}
+.stButton>button:hover,.stDownloadButton>button:hover { transform:translateY(-2px)!important; box-shadow:0 10px 28px rgba(0,174,255,.34)!important; }
+.stTextInput input,.stTextArea textarea,.stNumberInput input,.stDateInput input,[data-baseweb="select"]>div {
+ background:rgba(5,16,35,.92)!important; border:1px solid rgba(103,169,231,.42)!important;
+ border-radius:12px!important; color:#f5f9ff!important; -webkit-text-fill-color:#f5f9ff!important;
+}
+[data-testid="stDataFrame"],[data-testid="stTable"] { border:1px solid rgba(103,169,231,.32)!important; border-radius:15px!important; overflow:hidden!important; }
+[data-testid="stHeader"] { background:rgba(3,9,22,.15)!important; }
+h1,h2,h3 { text-shadow:0 3px 18px rgba(26,153,255,.15); }
+hr { border-color:rgba(105,170,230,.22)!important; }
+/* Reduce excess empty space and keep the interface readable. */
+[data-testid="stMarkdownContainer"] p,[data-testid="stCaptionContainer"] { color:#c4d4e9!important; }
+</style>
+""", unsafe_allow_html=True)
+
+render_domain_banner(page, voice_language)
+
+opts = patient_options()
+# Patient and caregiver demo views are limited to the selected linked patient.
+if role in ["Patient", "Caregiver"]:
+    active_pid = st.session_state.get("active_patient_id")
+    opts = {label: pid for label, pid in opts.items() if pid == active_pid}
+pids = list(opts.values())
+
+if page == "Family Members":
+    page_header("My Family", "Manage up to four separate patient profiles under one family account.")
+    owner = st.session_state.get("logged_in_username", "patient")
+    with db() as conn:
+        members = conn.execute("SELECT fm.patient_id, fm.member_label, p.name, p.age, p.gender FROM family_members fm LEFT JOIN patients p ON p.patient_id=fm.patient_id WHERE fm.owner_username=? ORDER BY fm.id", (owner,)).fetchall()
+    st.caption(f"{len(members)} of 4 profiles used. Each profile keeps its own medical records and appointments.")
+    cols = st.columns(4)
+    for i, member in enumerate(members):
+        with cols[i % 4]:
+            st.markdown(f"<div style='background:linear-gradient(145deg,#172e4b,#102033);border:1px solid #315779;border-radius:16px;padding:16px;margin-bottom:12px'><div style='font-size:25px'>👤</div><b>{member['member_label']}</b><div style='color:#b8cce2;font-size:12px'>{member['name'] or 'Profile'} · ID: {member['patient_id']}</div></div>", unsafe_allow_html=True)
+    if len(members) < 4:
+        st.subheader("＋ Add a family member")
+        with st.form("add_family_member_form"):
+            label = st.text_input("Profile name or label", placeholder="Enter a name")
+            full_name = st.text_input("Patient full name")
+            age = st.number_input("Age", min_value=0, max_value=120, value=18)
+            gender = st.selectbox("Gender", ["Prefer not to say", "Female", "Male", "Other"])
+            phone = st.text_input("Phone number (optional)")
+            address = st.text_input("Address (optional)")
+            add = st.form_submit_button("Add member", use_container_width=True)
+        if add:
+            if not label.strip() or not full_name.strip():
+                st.error("Please enter both a profile label and patient name.")
+            else:
+                new_pid = "CF-" + uuid.uuid4().hex[:8].upper()
+                with db() as conn:
+                    conn.execute("INSERT INTO patients(patient_id,name,age,gender,phone,address,medical_history,created_at) VALUES(?,?,?,?,?,?,?,?)", (new_pid,full_name.strip(),int(age),gender,phone.strip(),address.strip(),"",datetime.now().isoformat(timespec="seconds")))
+                    conn.execute("INSERT INTO family_members(owner_username,patient_id,member_label,created_at) VALUES(?,?,?,?)", (owner,new_pid,label.strip(),datetime.now().isoformat(timespec="seconds")))
+                st.success(f"Family profile created. Patient ID: {new_pid}")
+                st.rerun()
+    else:
+        st.info("You have reached the maximum of four family profiles.")
+    st.warning("For this prototype, family profiles are grouped under the signed-in demo account. Before using real patient data, add verified authentication, adult-member consent, and server-side access checks.")
+elif page == "Overview Dashboard":
+    if role in ["Patient", "Caregiver"]:
+        page_header("My Care Dashboard" if role == "Patient" else "Caregiver Dashboard",
+                    "A personal view of the selected patient's care journey and follow-up activities.")
+        if opts:
+            own_pid = list(opts.values())[0]
+            own = q("SELECT * FROM patients WHERE patient_id=?", (own_pid,))
+            if not own.empty:
+                person = own.iloc[0]
+                st.subheader(f"Welcome, {person['name']}")
+                tasks_own = q("SELECT * FROM tasks WHERE patient_id=?", (own_pid,))
+                appts_own = q("SELECT * FROM appointments WHERE patient_id=? ORDER BY appt_date", (own_pid,))
+                score_own, done_own, total_own = continuity(own_pid)
+                c1,c2,c3 = st.columns(3)
+                c1.metric("Care continuity", f"{score_own}%")
+                c2.metric("Pending care tasks", int((tasks_own.status == "Pending").sum()) if not tasks_own.empty else 0)
+                c3.metric("Appointments", len(appts_own))
+                st.subheader("My upcoming and recent appointments")
+                st.dataframe(appts_own, use_container_width=True, hide_index=True)
+                st.subheader("My care reminders")
+                st.dataframe(tasks_own, use_container_width=True, hide_index=True)
+        else:
+            st.info("Select a patient account in the sidebar to continue.")
+    else:
+        page_header("CareFlow AI Dashboard","A connected view of the patient journey from registration through post-discharge care.")
+        patients = q("SELECT * FROM patients")
+        waiting = q("SELECT * FROM queue WHERE status='Waiting'")
+        pending = q("SELECT * FROM tasks WHERE status='Pending'")
+        discharged = q("SELECT * FROM records WHERE record_type='Discharge'")
+        followups = q("SELECT * FROM appointments WHERE status='Scheduled'")
+        avgwait = int(waiting["wait_minutes"].mean()) if not waiting.empty else 0
+        cols = st.columns(5)
+        for col, label, val in zip(cols,["Registered patients","Waiting patients","Pending care tasks","Scheduled appointments","Avg. wait (min)"],
+                                   [len(patients),len(waiting),len(pending),len(followups),avgwait]):
+            col.metric(label, val)
+        st.subheader("Patient journey overview")
+        a,b = st.columns(2)
+        with a:
+            if not patients.empty:
+                st.bar_chart(patients.groupby("gender").size())
+                st.caption("Patient distribution by recorded gender")
+        with b:
+            status_counts = q("SELECT status, COUNT(*) n FROM tasks GROUP BY status")
+            if not status_counts.empty:
+                st.bar_chart(status_counts.set_index("status")["n"])
+                st.caption("Care-task completion status")
+        st.subheader("Recent patients")
+        st.dataframe(patients[["patient_id","name","age","gender","phone"]].head(10), use_container_width=True, hide_index=True)
+        st.info("Select a dashboard metric or use the sidebar to open the corresponding detailed workflow.")
+elif page == "1. Patient Registration":
+    page_header("Smart Patient Registration & Management","Create and manage patient profiles shared across all CareFlow modules.")
+    with st.form("new_patient"):
+        st.subheader("Register a patient")
+        c1,c2,c3 = st.columns(3)
+        name = c1.text_input("Full name")
+        age = c2.number_input("Age", min_value=0, max_value=120, value=25)
+        gender = c3.selectbox("Gender",["Female","Male","Other","Prefer not to say"])
+        phone = c1.text_input("Phone number")
+        address = c2.text_input("Address")
+        history = c3.text_area("Medical history")
+        submitted = st.form_submit_button("Register patient")
+        if submitted:
+            if not name.strip():
+                st.error("Please enter the patient's name.")
+            else:
+                pid = "CF" + uuid.uuid4().hex[:8].upper()
+                execute("INSERT INTO patients VALUES(?,?,?,?,?,?,?,?)",
+                        (pid,name.strip(),int(age),gender,phone,address,history,datetime.now().isoformat(timespec="seconds")))
+                st.success(f"Patient registered successfully. Patient ID: {pid}")
+    st.subheader("Patient directory")
+    search = st.text_input("Search by patient ID, name or phone")
+    data = q("SELECT * FROM patients ORDER BY created_at DESC")
+    if search:
+        data = data[data.astype(str).apply(lambda col: col.str.contains(search,case=False,na=False)).any(axis=1)]
+    st.dataframe(data, use_container_width=True, hide_index=True)
+    if not data.empty:
+        selected = st.selectbox("Open patient profile", data["patient_id"].tolist(),
+                                format_func=lambda x: f"{x} — {data.loc[data.patient_id==x,'name'].iloc[0]}")
+        if st.button("Open selected patient"):
+            st.session_state["selected_patient"] = selected
+            st.session_state["open_profile"] = True
+        if st.session_state.get("open_profile") and st.session_state.get("selected_patient")==selected:
+            p = q("SELECT * FROM patients WHERE patient_id=?", (selected,))
+            st.subheader("Patient profile")
+            st.json(p.iloc[0].to_dict())
+            st.write("Related records")
+            st.dataframe(q("SELECT record_type,title,details,created_at FROM records WHERE patient_id=?", (selected,)), use_container_width=True)
+            st.dataframe(q("SELECT task,category,due_date,status,owner FROM tasks WHERE patient_id=?", (selected,)), use_container_width=True)
+
+elif page == "2. Symptom & Voice Assistant":
+    page_header("AI Symptom & Voice Assistant","A demonstration symptom intake tool that suggests a department for human review. It does not diagnose.")
+    if not opts: st.warning("Register or import a patient first.")
+    else:
+        chosen = st.selectbox("Select patient", list(opts.keys()), key="sym_patient")
+        pid = opts[chosen]
+        language = st.selectbox("Preferred language",["English","Telugu","Hindi"], key="symptom_language")
+        speech_code = {"English": "en-US", "Telugu": "te-IN", "Hindi": "hi-IN"}[language]
+        st.markdown("#### 🎙️ Speak or type your symptoms")
+        spoken_text = speech_to_text(
+            language=speech_code,
+            start_prompt="🎙️ Start speaking",
+            stop_prompt="⏹️ Stop recording",
+            just_once=True,
+            use_container_width=True,
+            key=f"symptom_voice_{language}"
+        )
+        if spoken_text:
+            st.session_state["symptoms_text"] = spoken_text
+            st.success("Voice captured. Please check the text before submitting.")
+        symptoms = st.text_area(
+            "Your symptoms",
+            placeholder="Example: headache and fever since yesterday",
+            key="symptoms_text"
+        )
+        st.caption("Voice recognition depends on browser support and microphone permission. Please review the captured text. This tool does not diagnose.")
+        if st.button("Assess symptoms for department suggestion"):
+            s = symptoms.lower()
+            if any(x in s for x in ["chest pain","difficulty breathing","unconscious","severe bleeding"]):
+                dept, urgency = "Emergency Department","Immediate human assessment required"
+            elif any(x in s for x in ["heart","palpitation"]): dept, urgency = "Cardiology","Prompt clinical review"
+            elif any(x in s for x in ["bone","joint","knee","fracture"]): dept, urgency = "Orthopedics","Routine department review"
+            elif any(x in s for x in ["skin","rash","itch"]): dept, urgency = "Dermatology","Routine department review"
+            elif any(x in s for x in ["headache","dizziness","seizure"]): dept, urgency = "Neurology","Clinical review"
+            else: dept, urgency = "General Medicine","Clinical review"
+            st.warning(f"Suggested department: {dept}")
+            st.write("Priority:", urgency)
+            spoken_reply = f"Thank you for sharing your symptoms. The suggested department is {dept}. {urgency}. A healthcare professional must review this information. This is not a diagnosis."
+            reply_lang = {"English": "en-US", "Telugu": "te-IN", "Hindi": "hi-IN"}.get(language, "en-US")
+            components.html(
+                f"<button onclick=\"const u=new SpeechSynthesisUtterance({json.dumps(spoken_reply)});u.lang='{reply_lang}';window.speechSynthesis.cancel();window.speechSynthesis.speak(u);\" style='background:linear-gradient(100deg,#087bd0,#087e83);color:white;border:1px solid #53beff;border-radius:20px;padding:10px 16px;font-weight:700;cursor:pointer'>🔊 Hear assistant response</button>",
+                height=55
+            )
+            execute("INSERT INTO records(patient_id,record_type,title,details,created_at) VALUES(?,?,?,?,?)",
+                    (pid,"Symptom Intake","Patient-reported symptoms",f"{symptoms} | Language: {language} | Suggested: {dept}",datetime.now().isoformat(timespec="seconds")))
+            st.caption("This is a rule-based demonstration, not a medical diagnosis or triage decision.")
+
+elif page == "3. Medical Records & Report Scanner":
+    page_header("Smart Medical Records & Report Scanner","View linked patient records and upload reports for review.")
+    if opts:
+        chosen = st.selectbox("Select patient",list(opts.keys()),key="med_patient"); pid=opts[chosen]
+        uploaded = st.file_uploader("Upload medical report (PDF, PNG, JPG, TXT)", type=["pdf","png","jpg","jpeg","txt"])
+        title = st.text_input("Report title", "Uploaded medical report")
+        if uploaded and st.button("Save uploaded report"):
+            safe_name = f"{pid}_{uuid.uuid4().hex[:8]}_{uploaded.name}"
+            path = os.path.join(APP_DIR,"uploads"); os.makedirs(path,exist_ok=True)
+            with open(os.path.join(path,safe_name),"wb") as f: f.write(uploaded.getbuffer())
+            execute("INSERT INTO records(patient_id,record_type,title,details,created_at) VALUES(?,?,?,?,?)",
+                    (pid,"Report",title,f"File stored locally: uploads/{safe_name}",datetime.now().isoformat(timespec="seconds")))
+            st.success("Report saved to this prototype.")
+        st.subheader("Synthea and manually added clinical records")
+        rec = q("SELECT record_type,title,details,created_at FROM records WHERE patient_id=? ORDER BY id DESC",(pid,))
+        st.dataframe(rec,use_container_width=True,hide_index=True)
+        st.caption("OCR extraction is not enabled in this starter build. Uploaded files are stored locally and linked to the patient.")
+    else: st.info("Import or register patients first.")
+
+elif page == "4. Hospital Journey Tracker":
+    page_header("Intelligent Hospital Journey Tracker","Track queue, consultation, investigations, treatment and discharge status.")
+    if opts:
+        chosen=st.selectbox("Patient",list(opts.keys()),key="journey_patient"); pid=opts[chosen]
+        c1,c2=st.columns(2)
+        with c1:
+            dept=st.selectbox("Department",["General Medicine","Cardiology","Orthopedics","Dermatology","Neurology"])
+            priority=st.selectbox("Priority",["Normal","Urgent"])
+            wait=st.number_input("Estimated waiting time (minutes)",0,600,30)
+            if st.button("Add to queue"):
+                execute("INSERT INTO queue(patient_id,department,priority,arrival_time,wait_minutes,status) VALUES(?,?,?,?,?,?)",
+                        (pid,dept,priority,datetime.now().isoformat(timespec="minutes"),int(wait),"Waiting"))
+                st.success("Patient added to queue.")
+        with c2:
+            status=st.selectbox("Journey status",["Registered","Waiting","Consultation","Investigation","Treatment","Discharged"])
+            if st.button("Update journey status"):
+                execute("INSERT INTO records(patient_id,record_type,title,details,created_at) VALUES(?,?,?,?,?)",
+                        (pid,"Journey Status",status,f"Status updated to {status}",datetime.now().isoformat(timespec="seconds")))
+                st.success("Journey status recorded.")
+        st.subheader("Queue")
+        st.dataframe(q("SELECT * FROM queue ORDER BY id DESC"),use_container_width=True,hide_index=True)
+        st.subheader("Patient journey events")
+        st.dataframe(q("SELECT title,details,created_at FROM records WHERE patient_id=? AND record_type='Journey Status' ORDER BY id DESC",(pid,)),use_container_width=True)
+    else: st.info("Register/import patients first.")
+
+elif page == "5. Doctor Handover & Care Coordination":
+    page_header("AI Doctor Handover & Care Coordination","Prepare a structured handover from available patient records.")
+    if opts:
+        chosen=st.selectbox("Patient",list(opts.keys()),key="hand_patient"); pid=opts[chosen]
+        p=q("SELECT * FROM patients WHERE patient_id=?",(pid,)).iloc[0]
+        records=q("SELECT record_type,title,details FROM records WHERE patient_id=?",(pid,))
+        tasks=q("SELECT task,status,due_date FROM tasks WHERE patient_id=?",(pid,))
+        summary=st.text_area("Handover summary",f"Patient: {p['name']} ({pid})\nAge: {p['age']}\nMedical history: {p['medical_history']}\nRecent records:\n{records.to_string(index=False)}")
+        pending=st.text_area("Pending items",tasks[tasks.status=="Pending"].to_string(index=False) if not tasks.empty else "No pending tasks recorded")
+        if st.button("Save handover"):
+            execute("INSERT INTO handovers(patient_id,summary,pending_items,acknowledged,created_at) VALUES(?,?,?,?,?)",
+                    (pid,summary,pending,0,datetime.now().isoformat(timespec="seconds")))
+            st.success("Handover saved for doctor review.")
+        hs=q("SELECT id,summary,pending_items,acknowledged,created_at FROM handovers WHERE patient_id=? ORDER BY id DESC",(pid,))
+        st.dataframe(hs,use_container_width=True,hide_index=True)
+        if not hs.empty:
+            hid=st.selectbox("Handover ID",hs.id.tolist())
+            if st.button("Acknowledge selected handover"):
+                execute("UPDATE handovers SET acknowledged=1 WHERE id=?",(int(hid),)); st.success("Handover acknowledged.")
+    else: st.info("Register/import patients first.")
+
+elif page == "6. Discharge Assistant":
+    page_header("AI Discharge Assistant","Create a draft discharge summary and checklist for doctor approval.")
+    if opts:
+        chosen=st.selectbox("Patient",list(opts.keys()),key="dis_patient"); pid=opts[chosen]
+        p=q("SELECT * FROM patients WHERE patient_id=?",(pid,)).iloc[0]
+        diagnosis=st.text_input("Doctor-recorded diagnosis / reason for visit")
+        treatment=st.text_area("Treatment provided")
+        instructions=st.text_area("Discharge instructions")
+        follow_date=st.date_input("Recommended follow-up date",date.today()+timedelta(days=7))
+        if st.button("Generate discharge draft"):
+            draft=f"Patient: {p['name']} ({pid})\nReason: {diagnosis}\nTreatment: {treatment}\nInstructions: {instructions}\nFollow-up: {follow_date}\n\nDRAFT — requires doctor verification."
+            st.session_state["discharge_draft"]=draft
+        if st.session_state.get("discharge_draft"):
+            st.text_area("Discharge draft",st.session_state["discharge_draft"],height=220)
+            approved=st.checkbox("I confirm this draft has been reviewed by an authorized clinician.")
+            if st.button("Approve and save discharge",disabled=not approved):
+                execute("INSERT INTO records(patient_id,record_type,title,details,created_at) VALUES(?,?,?,?,?)",
+                        (pid,"Discharge","Approved discharge summary",st.session_state["discharge_draft"],datetime.now().isoformat(timespec="seconds")))
+                execute("INSERT INTO tasks(patient_id,task,category,due_date,status,owner) VALUES(?,?,?,?,?,?)",
+                        (pid,"Attend post-discharge follow-up","Follow-up",follow_date.isoformat(),"Pending","Hospital staff"))
+                execute("INSERT INTO appointments(patient_id,appt_date,department,status,notes) VALUES(?,?,?,?,?)",
+                        (pid,follow_date.isoformat(),"Follow-up","Scheduled","Created from discharge workflow"))
+                st.success("Discharge record and follow-up task saved.")
+    else: st.info("Register/import patients first.")
+
+elif page == "7. Post-Discharge & Caregiver":
+    page_header("Post-Discharge & Caregiver Management","Manage follow-ups, medication reminders and authorized caregiver details.")
+    if opts:
+        chosen=st.selectbox("Patient",list(opts.keys()),key="post_patient"); pid=opts[chosen]
+        st.subheader("Add care task / reminder")
+        task=st.text_input("Task or reminder", "Take prescribed medication")
+        cat=st.selectbox("Category",["Medication","Follow-up","Investigation","Care instruction"])
+        due=st.date_input("Due date",date.today()+timedelta(days=1))
+        owner=st.text_input("Responsible person","Patient")
+        if st.button("Save reminder"):
+            execute("INSERT INTO tasks(patient_id,task,category,due_date,status,owner) VALUES(?,?,?,?,?,?)",
+                    (pid,task,cat,due.isoformat(),"Pending",owner)); st.success("Reminder saved.")
+        st.subheader("Care tasks")
+        tasks=q("SELECT * FROM tasks WHERE patient_id=? ORDER BY due_date",(pid,))
+        st.dataframe(tasks,use_container_width=True,hide_index=True)
+        if not tasks.empty:
+            tid=st.selectbox("Select task to update",tasks.id.tolist())
+            new_status=st.selectbox("New status",["Pending","Completed","Overdue"])
+            if st.button("Update task"):
+                execute("UPDATE tasks SET status=? WHERE id=?",(new_status,int(tid))); st.success("Task updated.")
+        st.subheader("Caregiver")
+        with st.form("caregiver"):
+            cn=st.text_input("Caregiver name"); rel=st.text_input("Relationship"); ph=st.text_input("Phone"); notes=st.text_input("Authorized access notes")
+            if st.form_submit_button("Save caregiver"):
+                execute("INSERT INTO caregivers(patient_id,name,relationship,phone,access_notes) VALUES(?,?,?,?,?)",(pid,cn,rel,ph,notes))
+                st.success("Caregiver details saved.")
+        st.dataframe(q("SELECT name,relationship,phone,access_notes FROM caregivers WHERE patient_id=?",(pid,)),use_container_width=True)
+    else: st.info("Register/import patients first.")
+
+elif page == "8. Continuity Score & Alerts":
+    page_header("CareFlow Continuity Score & Intelligent Alerts","Identify incomplete care activities and notify responsible staff.")
+    if opts:
+        chosen=st.selectbox("Patient",list(opts.keys()),key="score_patient"); pid=opts[chosen]
+        score,done,total=continuity(pid)
+        c1,c2,c3=st.columns(3); c1.metric("Continuity score",f"{score}/100"); c2.metric("Completed tasks",done); c3.metric("Total tasks",total)
+        tasks=q("SELECT * FROM tasks WHERE patient_id=? ORDER BY due_date",(pid,))
+        st.subheader("Care-gap review")
+        st.dataframe(tasks,use_container_width=True,hide_index=True)
+        overdue = tasks[(tasks.status=="Pending") & (pd.to_datetime(tasks.due_date,errors="coerce").dt.date < date.today())] if not tasks.empty else tasks
+        if not tasks.empty:
+            pending=tasks[tasks.status!="Completed"]
+            for row in pending.itertuples():
+                st.warning(f"Pending: {row.task} — due {row.due_date}")
+                if st.button(f"Create alert for task #{row.id}",key=f"alert_{row.id}"):
+                    execute("INSERT INTO alerts(patient_id,message,severity,status,created_at) VALUES(?,?,?,?,?)",
+                            (pid,f"Pending care activity: {row.task}","Medium","Open",datetime.now().isoformat(timespec="seconds")))
+                    st.success("Alert created.")
+        st.subheader("Alerts")
+        alerts=q("SELECT * FROM alerts WHERE patient_id=? ORDER BY id DESC",(pid,))
+        st.dataframe(alerts,use_container_width=True,hide_index=True)
+        if not alerts.empty:
+            aid=st.selectbox("Select alert",alerts.id.tolist())
+            if st.button("Resolve alert"):
+                execute("UPDATE alerts SET status='Resolved' WHERE id=?",(int(aid),)); st.success("Alert resolved.")
+        st.caption("Score formula: completed required tasks ÷ all recorded required tasks × 100. It measures workflow completion, not health.")
+    else: st.info("Register/import patients first.")
+
+elif page == "Synthea Dataset Management":
+    page_header("Synthea Dataset Management","Import synthetic healthcare CSV files and connect them to patient records.")
+    st.markdown("Download CSV exports from [MITRE Synthea](https://synthea.mitre.org/downloads). Upload patients.csv first, then related CSV files.")
+    files=st.file_uploader("Upload Synthea CSV files",type=["csv"],accept_multiple_files=True)
+    if files:
+        for f in files:
+            try:
+                df=pd.read_csv(f)
+                st.write(f"**{f.name}** — {len(df)} rows, {len(df.columns)} columns")
+                st.dataframe(df.head(5),use_container_width=True)
+            except Exception as e:
+                st.error(f"Could not read {f.name}: {e}")
+        if st.button("Import uploaded Synthea files"):
+            imported=[]
+            for f in files:
+                try:
+                    df=pd.read_csv(f)
+                    lower={str(c).lower():c for c in df.columns}
+                    fname=f.name.lower()
+                    if "patient" in fname:
+                        idcol=lower.get("id") or lower.get("patient")
+                        namecol=lower.get("name")
+                        if idcol:
+                            for _,r in df.iterrows():
+                                sid=str(r[idcol])
+                                if not sid or sid=="nan": continue
+                                pid="SY_"+sid[:30]
+                                exists=q("SELECT patient_id FROM patients WHERE patient_id=?",(pid,))
+                                if exists.empty:
+                                    nm=str(r[namecol]) if namecol else "Synthea Patient"
+                                    birthcol=lower.get("birthdate")
+                                    age=35
+                                    if birthcol:
+                                        try: age=max(0, date.today().year-pd.to_datetime(r[birthcol]).year)
+                                        except: pass
+                                    gender=str(r[lower.get("gender")]) if lower.get("gender") else "Unknown"
+                                    execute("INSERT INTO patients VALUES(?,?,?,?,?,?,?,?)",(pid,nm,age,gender,"","", "Imported from Synthea",datetime.now().isoformat(timespec="seconds")))
+                            imported.append((f.name,len(df)))
+                    else:
+                        # Preserve raw data as linked clinical record when a patient UUID column exists.
+                        patient_col=lower.get("patient") or lower.get("patient_id")
+                        type_name=os.path.splitext(f.name)[0].title()
+                        if patient_col:
+                            for _,r in df.iterrows():
+                                sid=str(r[patient_col]); pid="SY_"+sid[:30]
+                                exists=q("SELECT patient_id FROM patients WHERE patient_id=?",(pid,))
+                                if exists.empty: continue
+                                title=str(r[lower.get("description")]) if lower.get("description") else type_name
+                                details=json.dumps({str(k): (None if pd.isna(v) else str(v)) for k,v in r.to_dict().items()},ensure_ascii=False)
+                                execute("INSERT INTO records(patient_id,record_type,title,details,created_at) VALUES(?,?,?,?,?)",
+                                        (pid,type_name,title,details,datetime.now().isoformat(timespec="seconds")))
+                        imported.append((f.name,len(df)))
+                    execute("INSERT INTO dataset_imports(filename,table_name,rows_imported,imported_at) VALUES(?,?,?,?)",
+                            (f.name,os.path.splitext(f.name)[0],len(df),datetime.now().isoformat(timespec="seconds")))
+                except Exception as e:
+                    st.error(f"Import failed for {f.name}: {e}")
+            st.success(f"Import processing finished for {len(imported)} file(s).")
+            st.dataframe(pd.DataFrame(imported,columns=["File","Rows processed"]),use_container_width=True)
+    st.subheader("Import history")
+    st.dataframe(q("SELECT * FROM dataset_imports ORDER BY id DESC"),use_container_width=True,hide_index=True)
+    st.metric("Patients currently available",len(q("SELECT * FROM patients")))
+
+elif page == "ML Model Training":
+    page_header("ML Model Training","Train prototype models using generated operational data and evaluate them honestly.")
+    st.warning("Synthea contains clinical records, not actual hospital queue waiting-time labels. Waiting-time training below uses separately generated synthetic operational data.")
+    st.subheader("Waiting-time prediction experiment")
+    if st.button("Generate synthetic queue data and train model"):
+        try:
+            from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
+            from sklearn.model_selection import train_test_split
+            from sklearn.metrics import mean_absolute_error, mean_squared_error, accuracy_score, classification_report
+            from sklearn.preprocessing import OneHotEncoder
+            from sklearn.compose import ColumnTransformer
+            from sklearn.pipeline import Pipeline
+            from sklearn.impute import SimpleImputer
+            rng=np.random.default_rng(42); n=1200
+            df=pd.DataFrame({
+                "department":rng.choice(["General Medicine","Cardiology","Orthopedics","Dermatology","Neurology"],n),
+                "priority":rng.choice(["Normal","Urgent"],n,p=[.75,.25]),
+                "queue_length":rng.integers(0,35,n),
+                "hour":rng.integers(0,24,n),
+                "service_minutes":rng.integers(5,60,n)
+            })
+            df["waiting_minutes"]=np.maximum(0,df.queue_length*4 + df.service_minutes*.35 + (df.hour.between(9,16))*12 - (df.priority=="Urgent")*15 + rng.normal(0,8,n)).round(1)
+            X=df.drop(columns="waiting_minutes"); y=df["waiting_minutes"]
+            Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.2,random_state=42)
+            prep=ColumnTransformer([("cat",OneHotEncoder(handle_unknown="ignore"),["department","priority"]),
+                                    ("num",SimpleImputer(strategy="median"),["queue_length","hour","service_minutes"])])
+            model=Pipeline([("prep",prep),("model",RandomForestRegressor(n_estimators=120,random_state=42))])
+            model.fit(Xtr,ytr); pred=model.predict(Xte)
+            mae=mean_absolute_error(yte,pred); rmse=float(np.sqrt(mean_squared_error(yte,pred)))
+            os.makedirs(os.path.join(APP_DIR,"models"),exist_ok=True)
+            import joblib
+            joblib.dump(model,os.path.join(APP_DIR,"models","waiting_time_model.joblib"))
+            st.session_state["wait_model"]=model
+            st.success("Model trained and saved.")
+            c1,c2,c3=st.columns(3); c1.metric("Training rows",len(Xtr)); c2.metric("MAE",f"{mae:.2f} min"); c3.metric("RMSE",f"{rmse:.2f} min")
+            st.caption("Results are from generated synthetic queue data and are not evidence of real-world hospital performance.")
+            st.dataframe(pd.DataFrame({"Actual":yte.values[:20],"Predicted":pred[:20]}),use_container_width=True)
+        except Exception as e: st.error(f"Training failed. Install requirements.txt and retry. Details: {e}")
+    st.divider()
+    st.subheader("Care-gap classification experiment")
+    if st.button("Generate synthetic care-task data and train classifier"):
+        try:
+            from sklearn.ensemble import RandomForestClassifier
+            from sklearn.model_selection import train_test_split
+            from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+            from sklearn.compose import ColumnTransformer
+            from sklearn.preprocessing import OneHotEncoder
+            from sklearn.pipeline import Pipeline
+            rng=np.random.default_rng(7); n=1200
+            d=pd.DataFrame({
+                "days_since_discharge":rng.integers(0,45,n),
+                "followup_scheduled":rng.integers(0,2,n),
+                "pending_investigation":rng.integers(0,2,n),
+                "handover_acknowledged":rng.integers(0,2,n),
+                "medication_acknowledged":rng.integers(0,2,n)
+            })
+            # Transparent synthetic label rule plus noise; not a clinical ground truth.
+            risk=(d.days_since_discharge>14).astype(int)+(1-d.followup_scheduled)+(d.pending_investigation)+(1-d.handover_acknowledged)+(1-d.medication_acknowledged)
+            d["care_gap"]=((risk>=2) ^ (rng.random(n)<.06)).astype(int)
+            X=d.drop(columns="care_gap"); y=d.care_gap
+            Xtr,Xte,ytr,yte=train_test_split(X,y,test_size=.2,random_state=7,stratify=y)
+            clf=RandomForestClassifier(n_estimators=120,random_state=7,class_weight="balanced")
+            clf.fit(Xtr,ytr); pred=clf.predict(Xte)
+            os.makedirs(os.path.join(APP_DIR,"models"),exist_ok=True)
+            import joblib
+            joblib.dump(clf,os.path.join(APP_DIR,"models","care_gap_model.joblib"))
+            c1,c2,c3,c4=st.columns(4)
+            c1.metric("Accuracy",f"{accuracy_score(yte,pred):.2f}")
+            c2.metric("Precision",f"{precision_score(yte,pred,zero_division=0):.2f}")
+            c3.metric("Recall",f"{recall_score(yte,pred,zero_division=0):.2f}")
+            c4.metric("F1",f"{f1_score(yte,pred,zero_division=0):.2f}")
+            st.write("Confusion matrix")
+            st.dataframe(pd.DataFrame(confusion_matrix(yte,pred),index=["Actual no gap","Actual gap"],columns=["Predicted no gap","Predicted gap"]))
+            st.caption("This is a demonstration classifier trained on transparently generated synthetic labels, not validated clinical evidence.")
+        except Exception as e: st.error(f"Training failed. Install requirements.txt and retry. Details: {e}")
+
+elif page == "Reports & Settings":
+    page_header("Reports & Settings","Export prototype data and manage the local demonstration environment.")
+    st.subheader("Export data")
+    for table in ["patients","appointments","records","queue","tasks","handovers","alerts","caregivers"]:
+        df=q(f"SELECT * FROM {table}")
+        st.download_button(f"Download {table}.csv",df.to_csv(index=False).encode("utf-8"),file_name=f"{table}.csv",mime="text/csv")
+    st.subheader("Reset demonstration data")
+    st.warning("Reset removes locally stored prototype records and recreates the initial synthetic demo data.")
+    if st.button("Reset all demo data"):
+        with db() as c:
+            c.executescript("""
+            DELETE FROM patients; DELETE FROM appointments; DELETE FROM records;
+            DELETE FROM queue; DELETE FROM tasks; DELETE FROM handovers;
+            DELETE FROM alerts; DELETE FROM caregivers; DELETE FROM dataset_imports;
+            """)
+            seed_demo(c)
+        st.success("Demo data reset.")
+    st.subheader("About")
+    st.write("CareFlow AI is a hackathon prototype. It uses synthetic records and is not intended for real clinical decisions.")
+
+st.sidebar.caption("CareFlow AI prototype • Synthetic data only")
