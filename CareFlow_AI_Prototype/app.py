@@ -14,53 +14,46 @@ st.set_page_config(page_title="CareFlow AI", page_icon="🏥", layout="wide")
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-
-:root {
-  --cf-ink: #18324b;
-  --cf-muted: #6b8194;
-  --cf-blue: #3978a8;
-  --cf-teal: #46a69b;
-  --cf-bg: #f4f8fb;
-  --cf-card: #ffffff;
-}
-html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
-.stApp { background: var(--cf-bg); color: var(--cf-ink); }
-[data-testid="stHeader"] { background: rgba(244,248,251,.88); }
-.block-container { padding-top: 1.8rem; padding-bottom: 3rem; max-width: 1450px; }
-h1, h2, h3 { font-family: 'Manrope', sans-serif !important; color: var(--cf-ink) !important; letter-spacing: -.03em; }
-h1 { font-size: 2.1rem !important; font-weight: 800 !important; }
-h2 { font-size: 1.45rem !important; font-weight: 750 !important; }
-h3 { font-size: 1.12rem !important; font-weight: 700 !important; }
-p, label, span { color: inherit; }
-[data-testid="stSidebar"] { background: #eaf2f7; border-right: 1px solid #dce8ef; }
-[data-testid="stSidebar"] > div:first-child { padding-top: 1.2rem; }
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 { color: #245b78 !important; }
-[data-testid="stMetric"] {
-  background: white; border: 1px solid #e3edf3; padding: 17px 18px;
-  border-radius: 18px; box-shadow: 0 5px 18px rgba(34,77,105,.045);
-}
-[data-testid="stMetricLabel"] { color: #71889a !important; font-weight: 600; }
-[data-testid="stMetricValue"] { color: #234f70 !important; font-family: 'Manrope',sans-serif; }
-.stButton > button, .stDownloadButton > button {
-  border: 0; border-radius: 12px; padding: .58rem 1rem;
-  background: #3978a8; color: white; font-weight: 700;
-  transition: all .18s ease; box-shadow: 0 4px 10px rgba(57,120,168,.12);
-}
-.stButton > button:hover, .stDownloadButton > button:hover {
-  background: #2d658f; color: white; transform: translateY(-1px);
-}
-.stTextInput input, .stTextArea textarea, .stNumberInput input, .stDateInput input,
-[data-baseweb="select"] > div {
-  border-radius: 11px !important; border-color: #d7e4ec !important; background: #fff !important;
-}
-[data-testid="stDataFrame"], [data-testid="stTable"] {
-  border: 1px solid #e2ebf1; border-radius: 14px; overflow: hidden;
-}
-div[data-testid="stExpander"] { background: white; border: 1px solid #e2ebf1; border-radius: 14px; }
-.stAlert { border-radius: 14px; }
-hr { border-color: #e1ebf1 !important; }
-small, .stCaption { color: var(--cf-muted) !important; }
-[data-testid="stForm"] { background: #fff; padding: 18px; border: 1px solid #e2ebf1; border-radius: 18px; }
+:root { --bg:#080d18; --panel:#101a2b; --ink:#f4f8ff; --muted:#c0cee0; --blue:#48a7ff; --green:#39d98a; --line:#29435f; }
+html, body, [class*="css"] { font-family:'DM Sans',sans-serif; color:var(--ink)!important; }
+.stApp { background:radial-gradient(circle at 80% 0%,#102b48 0%,#080d18 45%); color:var(--ink)!important; }
+[data-testid="stHeader"] { background:rgba(8,13,24,.94); }
+.block-container { padding-top:1.8rem; padding-bottom:3rem; max-width:1450px; }
+h1,h2,h3,h4,h5,h6 { font-family:'Manrope',sans-serif!important; color:#f5f9ff!important; letter-spacing:-.025em; }
+h1 {font-size:2.1rem!important;font-weight:800!important}
+h2 {font-size:1.45rem!important;font-weight:750!important}
+h3 {font-size:1.12rem!important;font-weight:700!important}
+[data-testid="stMarkdownContainer"],[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,[data-testid="stCaptionContainer"],
+.stCaption,small {color:#c0cee0!important}
+[data-testid="stSidebar"] {background:#0d1727;border-right:1px solid #263b56}
+[data-testid="stSidebar"] * {color:#edf5ff!important}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {color:#55b4ff!important}
+[data-testid="stMetric"] {background:linear-gradient(145deg,#14243a,#101a2b);border:1px solid #294766;padding:17px 18px;border-radius:18px;box-shadow:0 7px 22px rgba(0,0,0,.22)}
+[data-testid="stMetricLabel"] {color:#c0cee0!important;font-weight:600}
+[data-testid="stMetricValue"] {color:#57b4ff!important;font-family:'Manrope',sans-serif}
+[data-testid="stMetricDelta"] {color:#39d98a!important}
+.stButton>button,.stDownloadButton>button {border:1px solid #3295e8;border-radius:12px;padding:.58rem 1rem;background:linear-gradient(110deg,#176bb2,#168b79);color:#fff!important;font-weight:700;box-shadow:0 5px 14px rgba(20,125,180,.2)}
+.stButton>button:hover,.stDownloadButton>button:hover {border-color:#54e2a0;background:linear-gradient(110deg,#2187d5,#16a078);color:#fff!important;transform:translateY(-1px)}
+.stButton>button:disabled {background:#26364a!important;color:#91a2b8!important}
+.stTextInput label,.stTextArea label,.stNumberInput label,.stDateInput label,.stSelectbox label,.stMultiSelect label,.stRadio label,.stCheckbox label,.stFileUploader label {color:#e4efff!important}
+.stTextInput input,.stTextArea textarea,.stNumberInput input,.stDateInput input,[data-baseweb="select"]>div {color:#f5f9ff!important;-webkit-text-fill-color:#f5f9ff!important;background:#111f33!important;border:1px solid #385574!important;border-radius:11px!important}
+.stTextInput input::placeholder,.stTextArea textarea::placeholder {color:#a9bbd0!important;-webkit-text-fill-color:#a9bbd0!important}
+[data-baseweb="select"] * {color:#f5f9ff!important}
+[data-baseweb="popover"],[data-baseweb="menu"],[role="listbox"] {background:#14243a!important;color:#f5f9ff!important}
+[role="option"] {color:#f5f9ff!important}
+[data-testid="stDataFrame"],[data-testid="stTable"] {border:1px solid #2b4562;border-radius:14px;overflow:hidden}
+[data-testid="stDataFrame"] * {color:#eaf3ff!important}
+div[data-testid="stExpander"] {background:#101d30;border:1px solid #2a4562;border-radius:14px}
+div[data-testid="stExpander"] summary {color:#f4f8ff!important}
+[data-testid="stForm"] {background:#101d30;padding:18px;border:1px solid #2a4562;border-radius:18px}
+.stAlert {border-radius:14px}
+hr {border-color:#2a405b!important}
+a {color:#66bdff!important}
+a:hover {color:#52e2a0!important}
+[data-testid="stFileUploader"] {background:#101d30;border:1px dashed #3c668b;border-radius:14px;padding:10px}
+[data-testid="stFileUploader"] * {color:#eaf3ff!important}
+[data-testid="stProgressBar"]>div>div {background:#39d98a!important}
 </style>
 """, unsafe_allow_html=True)
 
