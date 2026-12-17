@@ -1,0 +1,12 @@
+CareFlow AI demo login credentials
+
+Admin:          username admin       password admin123
+Doctor:         username doctor      password doctor123
+Hospital Staff: username staff       password staff123
+Patient:        username patient     password patient123
+Caregiver:      username caregiver   password caregiver123
+
+These are DEMO credentials only. This prototype maps demo accounts to roles; it is
+not production-grade authentication. Do not use real patient information.
+For production, implement password hashing, individual user records, server-side
+authorization, secure sessions, and audit logging.
