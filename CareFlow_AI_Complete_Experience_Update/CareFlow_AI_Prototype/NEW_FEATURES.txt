@@ -1,0 +1,17 @@
+CareFlow AI - New welcome experience
+
+Added:
+- Animated ambulance-style motion on the login/welcome screen using CSS (no video file or extra package required).
+- Moving care journey strip: Register -> Consult -> Treatment -> Discharge -> Recovery.
+- Three patient-friendly example cards explaining symptom intake, next steps, and home follow-up.
+- Expandable sample patient journey.
+- Reduced-motion accessibility support for users who prefer less animation.
+
+The motion is an animated illustration rather than a downloaded video. It works without a video host and keeps the login page lightweight. The patient examples are illustrative only, not medical advice.
+
+ADDITIONAL MODULES
+- AI Care Assistant: safe FAQ-style patient chat and PDF/TXT report text extraction for clinician review.
+- Doctor Availability & Worklog: doctors publish availability and log daily completed/in-progress/pending work; patients can view published status.
+- Urgent alerts: red-flag symptom keyword matches create an urgent workflow alert for doctor/staff review.
+- Feedback: patient feedback form and admin review.
+SAFETY: No automatic diagnosis, medication prescribing, or dose changes. Clinician review is required. Scanned PDF OCR is not included in this prototype.
