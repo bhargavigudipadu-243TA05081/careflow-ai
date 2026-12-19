@@ -1,0 +1,10 @@
+CareFlow AI - New welcome experience
+
+Added:
+- Animated ambulance-style motion on the login/welcome screen using CSS (no video file or extra package required).
+- Moving care journey strip: Register -> Consult -> Treatment -> Discharge -> Recovery.
+- Three patient-friendly example cards explaining symptom intake, next steps, and home follow-up.
+- Expandable sample patient journey.
+- Reduced-motion accessibility support for users who prefer less animation.
+
+The motion is an animated illustration rather than a downloaded video. It works without a video host and keeps the login page lightweight. The patient examples are illustrative only, not medical advice.
