@@ -1,0 +1,1186 @@
+{
+  "users": [
+    {
+      "id": "usr-patient-1",
+      "email": "arjun.rao@careflow.demo",
+      "name": "Arjun Rao",
+      "role": "patient",
+      "phone": "+91 98490 11223",
+      "avatarUrl": "/src/assets/images/avatar_patient_profile_1797693521365.jpg",
+      "patientId": "CF-1042",
+      "active": true,
+      "createdAt": "2026-12-02T23:36:41.575Z",
+      "passwordHash": "1c919f7076c429cbbc557e9bbcf056c0:ff8e07c6b579527bbb789b01d29b28c1c7d892804899ba3f50e89f3230b8b8d022630f1134aa440af443b2b143b5f856d2a46eb57537eca3246179763857ccf5"
+    },
+    {
+      "id": "usr-doctor-1",
+      "email": "dr.ananya.reddy@careflow.demo",
+      "name": "Dr. Ananya Reddy",
+      "role": "doctor",
+      "phone": "+91 98480 44556",
+      "avatarUrl": "/src/assets/images/avatar_doctor_profile_1797693523651.jpg",
+      "department": "Cardiology",
+      "specialty": "Interventional Cardiology",
+      "availability": "available",
+      "active": true,
+      "createdAt": "2026-11-12T03:36:41.636Z",
+      "passwordHash": "d9584b8c39abe8908115bc79e81f8c3e:ec10f3a6ed7380fdf983235b3ca217ddec8bacb2749ecac420b69a805b87cd3497e4981b796bd398aa98d2310038376034212e18b478515f4a5f01048e822142"
+    },
+    {
+      "id": "usr-doctor-2",
+      "email": "dr.vikram.nair@careflow.demo",
+      "name": "Dr. Vikram Nair",
+      "role": "doctor",
+      "phone": "+91 98480 77889",
+      "department": "Internal Medicine",
+      "specialty": "Metabolic & Endocrine Care",
+      "availability": "in_consultation",
+      "active": true,
+      "createdAt": "2026-11-14T05:36:41.685Z",
+      "passwordHash": "6764d87b34e5970d5017d1f18ee6c225:3759b60b2cd45c9b58767976559f7b3af642c95b3e7fe0891c642714a56c08faf7f8449cd1356379fe13c3824985de0c4f9d7f39e1f35f238813878df05532c9"
+    },
+    {
+      "id": "usr-doctor-3",
+      "email": "dr.meera.sharma@careflow.demo",
+      "name": "Dr. Meera Sharma",
+      "role": "doctor",
+      "phone": "+91 98480 99001",
+      "department": "Pulmonology",
+      "specialty": "Respiratory Care",
+      "availability": "emergency_duty",
+      "active": true,
+      "createdAt": "2026-11-15T11:36:41.734Z",
+      "passwordHash": "a240a02276c5801548bfb8892cafdde4:846338c4ce75c60e3f6a60255cb4c391c4a838762c588261a64250418baf2306248a6997264077356ee08902c63c019f80838f01e3d6bf013764929f8b1a0875"
+    },
+    {
+      "id": "usr-staff-1",
+      "email": "kavya.patel@careflow.demo",
+      "name": "Kavya Patel",
+      "role": "staff",
+      "phone": "+91 98492 33445",
+      "department": "Patient Operations",
+      "active": true,
+      "createdAt": "2026-11-20T11:36:41.782Z",
+      "passwordHash": "b641444f4865acf945442c934656fa31:68e4500425d118f5d887a9728ecbcddbd55d65fcdb8e5ba83427ffa532df276be48f98ea0264695364c0d6153100c4b0304f31a910914c9b4284da445dbee91b"
+    },
+    {
+      "id": "usr-admin-1",
+      "email": "admin@careflow.demo",
+      "name": "Raghav Menon",
+      "role": "admin",
+      "phone": "+91 98491 55667",
+      "department": "Hospital Administration",
+      "active": true,
+      "createdAt": "2026-10-30T15:36:41.830Z",
+      "passwordHash": "8fdccb1805ebb8a83dbc4204f38a4638:1cda561bd148327833c3d4cd462b5a6db4c529f5dbf793db0d8a19bb128b779920a40bac395d4dde196db935ac79bb54dd8200baa9df5c441e7fae4cb7e02249"
+    },
+    {
+      "id": "usr-caregiver-1",
+      "email": "lakshmi.rao@careflow.demo",
+      "name": "Lakshmi Rao",
+      "role": "caregiver",
+      "phone": "+91 98490 11224",
+      "linkedPatientIds": [
+        "CF-1042"
+      ],
+      "active": true,
+      "createdAt": "2026-12-03T19:36:41.878Z",
+      "passwordHash": "db855c6df13fbf546582a57d39409a21:c9049c4dd6dd98804fc777a6a21b96c8f898e217fa0534b6db51059e0a2a68ea5e0782abd6893560246c7fdafc6b090e15dd315f693c205d8b4e7f7ceef3406a"
+    }
+  ],
+  "patients": [
+    {
+      "patientId": "CF-1042",
+      "userId": "usr-patient-1",
+      "name": "Arjun Rao",
+      "age": 48,
+      "gender": "Male",
+      "phone": "+91 98490 11223",
+      "bloodGroup": "O+",
+      "allergies": [
+        "Penicillin",
+        "Sulfonamides"
+      ],
+      "chronicConditions": [
+        "Hypertension (controlled)",
+        "Type 2 Diabetes"
+      ],
+      "currentMedications": [
+        {
+          "name": "Telmisartan 40 mg",
+          "dose": "40 mg tablet",
+          "schedule": "Once daily · Morning after breakfast",
+          "approvedBy": "Dr. Ananya Reddy",
+          "active": true
+        },
+        {
+          "name": "Metformin 500 mg SR",
+          "dose": "500 mg tablet",
+          "schedule": "Twice daily · Morning and dinner",
+          "approvedBy": "Dr. Vikram Nair",
+          "active": true
+        },
+        {
+          "name": "Atorvastatin 10 mg",
+          "dose": "10 mg tablet",
+          "schedule": "Once daily · Bedtime",
+          "approvedBy": "Dr. Ananya Reddy",
+          "active": true
+        }
+      ],
+      "previousDiagnoses": [
+        "Essential Hypertension (2022)",
+        "Mild Dyslipidemia (2024)"
+      ],
+      "previousConsultations": [
+        {
+          "date": "2026-11-07",
+          "doctorName": "Dr. Ananya Reddy",
+          "department": "Cardiology",
+          "note": "BP stable at 128/80 mmHg. Requested fasting lipid panel and HbA1c before next review."
+        },
+        {
+          "date": "2026-12-05",
+          "doctorName": "Dr. Vikram Nair",
+          "department": "Internal Medicine",
+          "note": "Mild fatigue reported in evenings. Advised hydration and repeat CBC alongside glucose log."
+        }
+      ],
+      "pendingInvestigations": [
+        "Echocardiogram (2D Echo)",
+        "Serum Creatinine Follow-up"
+      ],
+      "journeyStage": "investigations",
+      "queueNumber": 4,
+      "estimatedWaitMinutes": 18,
+      "assignedDoctorId": "usr-doctor-1",
+      "caregiverAuthorized": true,
+      "authorizedCaregiverEmail": "lakshmi.rao@careflow.demo",
+      "emergencyContact": "Lakshmi Rao · +91 98490 11224",
+      "insuranceProvider": "Star Health Comprehensive",
+      "continuityScore": 71,
+      "updatedAt": "2026-12-19T13:36:41.926Z"
+    },
+    {
+      "patientId": "CF-1089",
+      "name": "Sunitha Devi",
+      "age": 62,
+      "gender": "Female",
+      "phone": "+91 98495 22019",
+      "bloodGroup": "B+",
+      "allergies": [
+        "Ibuprofen (NSAID)"
+      ],
+      "chronicConditions": [
+        "Asthma",
+        "Osteoarthritis"
+      ],
+      "currentMedications": [
+        {
+          "name": "Budesonide Inhaler 200 mcg",
+          "dose": "2 puffs",
+          "schedule": "Twice daily · Rinse mouth after use",
+          "approvedBy": "Dr. Meera Sharma",
+          "active": true
+        }
+      ],
+      "previousDiagnoses": [
+        "Moderate Persistent Asthma (2019)"
+      ],
+      "previousConsultations": [
+        {
+          "date": "2026-12-10",
+          "doctorName": "Dr. Meera Sharma",
+          "department": "Pulmonology",
+          "note": "Nocturnal wheezing reduced. Advised spirometry re-assessment in 2 weeks."
+        }
+      ],
+      "pendingInvestigations": [
+        "Pulmonary Function Test (Spirometry)"
+      ],
+      "journeyStage": "consultation",
+      "queueNumber": 7,
+      "estimatedWaitMinutes": 32,
+      "assignedDoctorId": "usr-doctor-3",
+      "caregiverAuthorized": false,
+      "emergencyContact": "Ramesh Babu · +91 98495 22020",
+      "insuranceProvider": "Arogya Raksha Plus",
+      "continuityScore": 58,
+      "updatedAt": "2026-12-19T11:36:41.926Z"
+    },
+    {
+      "patientId": "CF-1120",
+      "name": "Prashanth Kumar",
+      "age": 35,
+      "gender": "Male",
+      "phone": "+91 98498 66102",
+      "bloodGroup": "A+",
+      "allergies": [
+        "None documented"
+      ],
+      "chronicConditions": [
+        "None documented"
+      ],
+      "currentMedications": [],
+      "previousDiagnoses": [
+        "Acute Viral Bronchitis (2025)"
+      ],
+      "previousConsultations": [
+        {
+          "date": "2026-12-17",
+          "doctorName": "Dr. Vikram Nair",
+          "department": "Internal Medicine",
+          "note": "Recovering well after hydration and rest. Ready for discharge summary review."
+        }
+      ],
+      "pendingInvestigations": [],
+      "journeyStage": "discharge",
+      "queueNumber": 2,
+      "estimatedWaitMinutes": 8,
+      "assignedDoctorId": "usr-doctor-2",
+      "caregiverAuthorized": false,
+      "emergencyContact": "Divya Kumar · +91 98498 66103",
+      "insuranceProvider": "Self Pay",
+      "continuityScore": 86,
+      "updatedAt": "2026-12-19T14:36:41.926Z"
+    }
+  ],
+  "familyMembers": [
+    {
+      "id": "fam-1",
+      "patientId": "CF-1042",
+      "name": "Lakshmi Rao",
+      "relation": "Spouse",
+      "age": 44,
+      "gender": "Female",
+      "bloodGroup": "A+",
+      "allergies": [
+        "Dust allergy"
+      ],
+      "notes": "Authorized primary caregiver."
+    },
+    {
+      "id": "fam-2",
+      "patientId": "CF-1042",
+      "name": "Anika Rao",
+      "relation": "Daughter",
+      "age": 15,
+      "gender": "Female",
+      "bloodGroup": "O+",
+      "allergies": [
+        "None documented"
+      ],
+      "notes": "Annual school check-up due next month."
+    }
+  ],
+  "appointments": [
+    {
+      "id": "apt-052a7a03",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "doctorId": "usr-doctor-1",
+      "doctorName": "Dr. Ananya Reddy",
+      "department": "Cardiology",
+      "date": "2026-12-19",
+      "time": "11:00 AM",
+      "reason": "headache",
+      "status": "scheduled",
+      "queuePosition": 2,
+      "estimatedWaitMinutes": 24,
+      "createdAt": "2026-12-19T16:50:38.363Z"
+    },
+    {
+      "id": "apt-1",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "doctorId": "usr-doctor-1",
+      "doctorName": "Dr. Ananya Reddy",
+      "department": "Cardiology",
+      "date": "2026-12-19",
+      "time": "10:30 AM",
+      "reason": "Lipid panel review & BP follow-up",
+      "status": "checked_in",
+      "queuePosition": 4,
+      "estimatedWaitMinutes": 18,
+      "createdAt": "2026-12-18T13:36:41.926Z"
+    },
+    {
+      "id": "apt-2",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "doctorId": "usr-doctor-2",
+      "doctorName": "Dr. Vikram Nair",
+      "department": "Internal Medicine",
+      "date": "2026-12-24",
+      "time": "02:00 PM",
+      "reason": "Diabetes medication review",
+      "status": "scheduled",
+      "queuePosition": 1,
+      "estimatedWaitMinutes": 0,
+      "createdAt": "2026-12-18T21:36:41.926Z"
+    },
+    {
+      "id": "apt-3",
+      "patientId": "CF-1089",
+      "patientName": "Sunitha Devi",
+      "doctorId": "usr-doctor-3",
+      "doctorName": "Dr. Meera Sharma",
+      "department": "Pulmonology",
+      "date": "2026-12-19",
+      "time": "11:15 AM",
+      "reason": "Shortness of breath check",
+      "status": "checked_in",
+      "queuePosition": 7,
+      "estimatedWaitMinutes": 32,
+      "createdAt": "2026-12-18T19:36:41.926Z"
+    },
+    {
+      "id": "apt-4",
+      "patientId": "CF-1120",
+      "patientName": "Prashanth Kumar",
+      "doctorId": "usr-doctor-2",
+      "doctorName": "Dr. Vikram Nair",
+      "department": "Internal Medicine",
+      "date": "2026-12-19",
+      "time": "09:45 AM",
+      "reason": "Discharge sign-off",
+      "status": "in_progress",
+      "queuePosition": 2,
+      "estimatedWaitMinutes": 8,
+      "createdAt": "2026-12-19T05:36:41.926Z"
+    }
+  ],
+  "reports": [
+    {
+      "id": "rep-1",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "title": "Comprehensive Lipid & HbA1c Panel",
+      "category": "Blood Chemistry",
+      "uploadedBy": "Arjun Rao",
+      "uploadedAt": "2026-12-18T23:36:41.926Z",
+      "fileName": "lipid_hba1c_CF1042.pdf",
+      "mimeType": "application/pdf",
+      "extractedText": "Patient: Arjun Rao (CF-1042)\nFasting Glucose: 146 mg/dL (Ref 70-100)\nHbA1c: 7.4 % (Ref <5.7)\nLDL Cholesterol: 138 mg/dL (Ref <100)\nHDL Cholesterol: 44 mg/dL (Ref >40)\nTotal Cholesterol: 214 mg/dL (Ref <200)\nTriglycerides: 162 mg/dL (Ref <150)",
+      "summary": "Your latest lab panel shows fasting blood sugar (146 mg/dL), HbA1c (7.4%), LDL cholesterol (138 mg/dL), and triglycerides (162 mg/dL) above standard reference ranges, while HDL (\"good\" cholesterol) is within the acceptable range. Please review these values with Dr. Ananya Reddy and Dr. Vikram Nair before making any changes to diet or prescribed medication.",
+      "abnormalFindings": [
+        {
+          "test": "Fasting Glucose",
+          "value": "146",
+          "unit": "mg/dL",
+          "referenceRange": "70 - 100",
+          "flag": "high"
+        },
+        {
+          "test": "HbA1c",
+          "value": "7.4",
+          "unit": "%",
+          "referenceRange": "< 5.7",
+          "flag": "high"
+        },
+        {
+          "test": "LDL Cholesterol",
+          "value": "138",
+          "unit": "mg/dL",
+          "referenceRange": "< 100",
+          "flag": "high"
+        },
+        {
+          "test": "Triglycerides",
+          "value": "162",
+          "unit": "mg/dL",
+          "referenceRange": "< 150",
+          "flag": "high"
+        }
+      ],
+      "questionsForDoctor": [
+        "Do these HbA1c and fasting glucose numbers require adjustments to my diet or current plan?",
+        "Should I continue the same dose of Atorvastatin or schedule a repeat lipid panel in 3 months?",
+        "What daily activity target is safest for my heart and blood pressure?"
+      ],
+      "doctorReviewed": true,
+      "reviewedBy": "Dr. Ananya Reddy",
+      "reviewedAt": "2026-12-19T09:36:41.926Z",
+      "doctorNote": "Reviewed. Continue current regimen pending 2D Echo and discuss dietary glycemic goals at consultation.",
+      "language": "en"
+    },
+    {
+      "id": "rep-2",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "title": "Complete Blood Count (CBC)",
+      "category": "Hematology",
+      "uploadedBy": "Arjun Rao",
+      "uploadedAt": "2026-12-19T07:36:41.926Z",
+      "fileName": "cbc_report_CF1042.pdf",
+      "mimeType": "application/pdf",
+      "extractedText": "Hemoglobin: 12.1 g/dL (Ref 13.5-17.5)\nWBC: 7,200 /mcL (Ref 4,000-11,000)\nPlatelets: 245,000 /mcL (Ref 150,000-450,000)",
+      "summary": "White blood cell count and platelets are within normal reference limits. Hemoglobin is mildly below the adult male reference range at 12.1 g/dL, which may relate to the evening fatigue you mentioned. Discuss with your physician for proper evaluation.",
+      "abnormalFindings": [
+        {
+          "test": "Hemoglobin",
+          "value": "12.1",
+          "unit": "g/dL",
+          "referenceRange": "13.5 - 17.5",
+          "flag": "low"
+        }
+      ],
+      "questionsForDoctor": [
+        "Could mild low hemoglobin explain my recent tiredness?",
+        "Should we check iron or vitamin B12 levels next?"
+      ],
+      "doctorReviewed": false,
+      "language": "en"
+    },
+    {
+      "id": "rep-3",
+      "patientId": "CF-1089",
+      "patientName": "Sunitha Devi",
+      "title": "Chest X-Ray Impression",
+      "category": "Radiology",
+      "uploadedBy": "Kavya Patel",
+      "uploadedAt": "2026-12-19T10:36:41.926Z",
+      "fileName": "chest_xray_CF1089.png",
+      "mimeType": "image/png",
+      "extractedText": "Mild hyperinflation noted bilaterally consistent with history of asthma. No acute consolidation or pleural effusion.",
+      "summary": "No lung infection or fluid buildup detected. Mild air trapping noted, consistent with known asthma history. Clinician review pending.",
+      "abnormalFindings": [
+        {
+          "test": "Lung Fields",
+          "value": "Mild hyperinflation",
+          "unit": "",
+          "referenceRange": "Clear",
+          "flag": "abnormal"
+        }
+      ],
+      "questionsForDoctor": [
+        "Should we check my inhaler technique during today’s visit?"
+      ],
+      "doctorReviewed": false,
+      "language": "en"
+    }
+  ],
+  "careTasks": [
+    {
+      "id": "tsk-1",
+      "patientId": "CF-1042",
+      "title": "Complete patient registration & insurance verification",
+      "category": "registration",
+      "dueDate": "2026-12-17",
+      "completed": true,
+      "overdue": false,
+      "assignedRole": "staff"
+    },
+    {
+      "id": "tsk-2",
+      "patientId": "CF-1042",
+      "title": "Take Telmisartan 40 mg after breakfast",
+      "category": "medication",
+      "dueDate": "2026-12-19",
+      "completed": true,
+      "overdue": false,
+      "assignedRole": "patient",
+      "approvedByDoctor": "Dr. Ananya Reddy"
+    },
+    {
+      "id": "tsk-3",
+      "patientId": "CF-1042",
+      "title": "Take Metformin 500 mg SR after dinner",
+      "category": "medication",
+      "dueDate": "2026-12-19",
+      "completed": false,
+      "overdue": false,
+      "assignedRole": "patient",
+      "approvedByDoctor": "Dr. Vikram Nair"
+    },
+    {
+      "id": "tsk-4",
+      "patientId": "CF-1042",
+      "title": "Upload recent fasting blood test report",
+      "category": "investigation",
+      "dueDate": "2026-12-18",
+      "completed": true,
+      "overdue": false,
+      "assignedRole": "patient"
+    },
+    {
+      "id": "tsk-5",
+      "patientId": "CF-1042",
+      "title": "Complete 2D Echocardiogram in Imaging Suite B",
+      "category": "investigation",
+      "dueDate": "2026-12-19",
+      "completed": false,
+      "overdue": false,
+      "assignedRole": "staff"
+    },
+    {
+      "id": "tsk-6",
+      "patientId": "CF-1042",
+      "title": "Submit overdue serum creatinine recheck",
+      "category": "follow_up",
+      "dueDate": "2026-12-16",
+      "completed": false,
+      "overdue": true,
+      "assignedRole": "patient"
+    },
+    {
+      "id": "tsk-7",
+      "patientId": "CF-1042",
+      "title": "Log morning home blood pressure reading",
+      "category": "recovery",
+      "dueDate": "2026-12-19",
+      "completed": true,
+      "overdue": false,
+      "assignedRole": "patient"
+    },
+    {
+      "id": "tsk-8",
+      "patientId": "CF-1089",
+      "title": "Schedule pulmonary spirometry slot",
+      "category": "investigation",
+      "dueDate": "2026-12-20",
+      "completed": false,
+      "overdue": false,
+      "assignedRole": "staff"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alt-f5c29ce2",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "symptoms": "heartpain",
+      "priority": "high",
+      "status": "resolved",
+      "assignedDoctorId": "usr-doctor-1",
+      "assignedDoctorName": "Dr. Ananya Reddy",
+      "createdAt": "2026-12-19T15:56:39.262Z",
+      "updatedAt": "2026-12-19T15:57:32.084Z",
+      "resolutionNote": "okay okay let him bring"
+    },
+    {
+      "id": "alt-42d3c6fc",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "symptoms": "I am suffering from headache from since last night my chest is paining since last night",
+      "priority": "critical",
+      "status": "acknowledged",
+      "assignedDoctorId": "usr-doctor-1",
+      "assignedDoctorName": "Dr. Ananya Reddy",
+      "createdAt": "2026-12-19T15:55:55.104Z",
+      "updatedAt": "2026-12-19T15:57:47.971Z"
+    },
+    {
+      "id": "alt-2f7e9abd",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "symptoms": "heart pain",
+      "priority": "high",
+      "status": "open",
+      "assignedDoctorId": "usr-doctor-1",
+      "assignedDoctorName": "Dr. Ananya Reddy",
+      "createdAt": "2026-12-19T15:47:16.982Z",
+      "updatedAt": "2026-12-19T15:47:16.982Z"
+    },
+    {
+      "id": "alt-1",
+      "patientId": "CF-1089",
+      "patientName": "Sunitha Devi",
+      "symptoms": "Progressive shortness of breath while climbing stairs and mild chest tightness since morning.",
+      "priority": "high",
+      "status": "open",
+      "assignedDoctorId": "usr-doctor-3",
+      "assignedDoctorName": "Dr. Meera Sharma",
+      "createdAt": "2026-12-19T14:06:41.927Z",
+      "updatedAt": "2026-12-19T14:06:41.927Z"
+    },
+    {
+      "id": "alt-2",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "symptoms": "Intermittent mild dizziness upon standing rapidly; BP self-check 102/68 mmHg.",
+      "priority": "medium",
+      "status": "acknowledged",
+      "assignedDoctorId": "usr-doctor-1",
+      "assignedDoctorName": "Dr. Ananya Reddy",
+      "createdAt": "2026-12-19T10:36:41.927Z",
+      "updatedAt": "2026-12-19T12:36:41.927Z",
+      "resolutionNote": "Monitoring hydration status; will review antihypertensive timing at 10:30 AM consultation."
+    }
+  ],
+  "worklogs": [
+    {
+      "id": "wl-1",
+      "doctorId": "usr-doctor-1",
+      "doctorName": "Dr. Ananya Reddy",
+      "date": "2026-12-19",
+      "patientsConsulted": 12,
+      "reportsReviewed": 9,
+      "proceduresCompleted": 2,
+      "pendingInvestigations": 4,
+      "followUpsCompleted": 6,
+      "tasksRemaining": 3,
+      "notes": "Completed lipid review for CF-1042; awaiting 2D Echo confirmation before final plan adjustment.",
+      "createdAt": "2026-12-19T14:36:41.927Z"
+    },
+    {
+      "id": "wl-2",
+      "doctorId": "usr-doctor-1",
+      "doctorName": "Dr. Ananya Reddy",
+      "date": "2026-12-18",
+      "patientsConsulted": 16,
+      "reportsReviewed": 14,
+      "proceduresCompleted": 3,
+      "pendingInvestigations": 2,
+      "followUpsCompleted": 8,
+      "tasksRemaining": 1,
+      "notes": "High outpatient load; all urgent ECG reviews cleared before end of shift.",
+      "createdAt": "2026-12-18T15:36:41.927Z"
+    },
+    {
+      "id": "wl-3",
+      "doctorId": "usr-doctor-2",
+      "doctorName": "Dr. Vikram Nair",
+      "date": "2026-12-19",
+      "patientsConsulted": 10,
+      "reportsReviewed": 7,
+      "proceduresCompleted": 1,
+      "pendingInvestigations": 3,
+      "followUpsCompleted": 5,
+      "tasksRemaining": 2,
+      "notes": "Discharge review scheduled for CF-1120.",
+      "createdAt": "2026-12-19T13:36:41.927Z"
+    }
+  ],
+  "dischargeDrafts": [
+    {
+      "id": "dis-1",
+      "patientId": "CF-1120",
+      "patientName": "Prashanth Kumar",
+      "language": "en",
+      "summary": "35-year-old male admitted for observation of acute viral bronchitis. Oxygen saturation remained stable throughout. Symptoms improved significantly with supportive care and hydration.",
+      "patientInstructions": "Rest for 3 days, drink warm fluids regularly, and avoid cold smoke or dust exposure. Continue gentle breathing exercises.",
+      "medicationSchedule": "Use only medications approved by your discharging physician. Do not alter doses without consulting your doctor.",
+      "followUpInstructions": "Follow up with Internal Medicine in 7 days or earlier if cough worsens.",
+      "warningSigns": "Seek emergency medical care immediately for fever above 102°F, difficulty breathing, bluish lips, or chest pain.",
+      "approved": false,
+      "createdAt": "2026-12-19T12:36:41.927Z"
+    }
+  ],
+  "feedback": [
+    {
+      "id": "fb-1",
+      "patientId": "CF-1042",
+      "patientName": "Arjun Rao",
+      "overallRating": 5,
+      "doctorRating": 5,
+      "staffRating": 4,
+      "waitingTimeRating": 4,
+      "suggestions": "The Telugu language option made understanding my lab summary much easier for my parents.",
+      "complaint": "",
+      "status": "reviewed",
+      "adminNote": "Shared positive feedback with Cardiology & Operations team.",
+      "createdAt": "2026-12-19T03:36:41.927Z"
+    },
+    {
+      "id": "fb-2",
+      "patientId": "CF-1089",
+      "patientName": "Sunitha Devi",
+      "overallRating": 4,
+      "doctorRating": 5,
+      "staffRating": 4,
+      "waitingTimeRating": 3,
+      "suggestions": "More seating near Imaging Suite B during busy mornings.",
+      "complaint": "Queue waiting time exceeded the initial estimate by 15 minutes.",
+      "status": "in_action",
+      "adminNote": "Operations adjusting morning slot spacing in Pulmonology.",
+      "createdAt": "2026-12-19T09:36:41.927Z"
+    },
+    {
+      "id": "fb-3",
+      "patientId": "CF-1120",
+      "patientName": "Prashanth Kumar",
+      "overallRating": 5,
+      "doctorRating": 5,
+      "staffRating": 5,
+      "waitingTimeRating": 5,
+      "suggestions": "Very smooth discharge coordination and clear instructions.",
+      "complaint": "",
+      "status": "new",
+      "createdAt": "2026-12-19T13:36:41.927Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "ntf-5f0aaecb",
+      "patientId": "CF-1042",
+      "roleTarget": [
+        "patient",
+        "doctor",
+        "staff",
+        "caregiver"
+      ],
+      "title": "Appointment Scheduled",
+      "message": "Arjun Rao booked with Dr. Ananya Reddy on 2026-12-19 at 11:00 AM.",
+      "category": "appointment",
+      "read": false,
+      "createdAt": "2026-12-19T16:50:38.363Z"
+    },
+    {
+      "id": "ntf-0236b471",
+      "patientId": "CF-1042",
+      "roleTarget": [
+        "doctor",
+        "staff",
+        "admin"
+      ],
+      "title": "HIGH Alert · CF-1042",
+      "message": "Arjun Rao: heartpain",
+      "category": "alert",
+      "read": false,
+      "createdAt": "2026-12-19T15:56:39.262Z"
+    },
+    {
+      "id": "ntf-a9ff6b74",
+      "patientId": "CF-1042",
+      "roleTarget": [
+        "doctor",
+        "staff",
+        "admin"
+      ],
+      "title": "HIGH Alert · CF-1042",
+      "message": "Arjun Rao: heart pain",
+      "category": "alert",
+      "read": false,
+      "createdAt": "2026-12-19T15:47:16.982Z"
+    },
+    {
+      "id": "ntf-1",
+      "patientId": "CF-1042",
+      "roleTarget": [
+        "patient",
+        "caregiver"
+      ],
+      "title": "Upcoming Cardiology Visit",
+      "message": "Appointment with Dr. Ananya Reddy today at 10:30 AM · Queue #4.",
+      "category": "appointment",
+      "read": false,
+      "createdAt": "2026-12-19T13:36:41.927Z"
+    },
+    {
+      "id": "ntf-2",
+      "patientId": "CF-1042",
+      "roleTarget": [
+        "patient",
+        "caregiver"
+      ],
+      "title": "Lab Report Reviewed",
+      "message": "Dr. Ananya Reddy reviewed Comprehensive Lipid & HbA1c Panel (CF-1042).",
+      "category": "report",
+      "read": false,
+      "createdAt": "2026-12-19T09:36:41.927Z"
+    },
+    {
+      "id": "ntf-3",
+      "patientId": "CF-1089",
+      "roleTarget": [
+        "doctor",
+        "staff",
+        "admin"
+      ],
+      "title": "High Priority Alert · CF-1089",
+      "message": "Sunitha Devi reported progressive shortness of breath. Clinician review needed.",
+      "category": "alert",
+      "read": false,
+      "createdAt": "2026-12-19T14:06:41.927Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "aud-2dcf17cb",
+      "actorName": "Raghav Menon",
+      "actorRole": "admin",
+      "action": "Demo Role Sign-In",
+      "target": "admin@careflow.demo",
+      "timestamp": "2026-12-19T16:51:09.224Z"
+    },
+    {
+      "id": "aud-5504f3bf",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Booked Appointment",
+      "target": "apt-052a7a03 (CF-1042 -> Dr. Ananya Reddy)",
+      "timestamp": "2026-12-19T16:50:38.363Z"
+    },
+    {
+      "id": "aud-e87f68bf",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T16:50:09.466Z"
+    },
+    {
+      "id": "aud-7f4b78cc",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T16:48:02.350Z"
+    },
+    {
+      "id": "aud-e6012724",
+      "actorName": "Lakshmi Rao",
+      "actorRole": "caregiver",
+      "action": "Demo Role Sign-In",
+      "target": "lakshmi.rao@careflow.demo",
+      "timestamp": "2026-12-19T16:47:51.591Z"
+    },
+    {
+      "id": "aud-73e9a509",
+      "actorName": "Raghav Menon",
+      "actorRole": "admin",
+      "action": "Demo Role Sign-In",
+      "target": "admin@careflow.demo",
+      "timestamp": "2026-12-19T16:47:51.365Z"
+    },
+    {
+      "id": "aud-e4f7bdc1",
+      "actorName": "Kavya Patel",
+      "actorRole": "staff",
+      "action": "Demo Role Sign-In",
+      "target": "kavya.patel@careflow.demo",
+      "timestamp": "2026-12-19T16:47:51.159Z"
+    },
+    {
+      "id": "aud-3a7d0485",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Demo Role Sign-In",
+      "target": "dr.ananya.reddy@careflow.demo",
+      "timestamp": "2026-12-19T16:47:50.930Z"
+    },
+    {
+      "id": "aud-e2181cc2",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T16:47:50.707Z"
+    },
+    {
+      "id": "aud-04e09878",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Demo Role Sign-In",
+      "target": "dr.ananya.reddy@careflow.demo",
+      "timestamp": "2026-12-19T16:47:38.171Z"
+    },
+    {
+      "id": "aud-6c294217",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Demo Role Sign-In",
+      "target": "dr.ananya.reddy@careflow.demo",
+      "timestamp": "2026-12-19T16:47:25.307Z"
+    },
+    {
+      "id": "aud-98444a0e",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T16:34:33.050Z"
+    },
+    {
+      "id": "aud-1baf8d94",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Updated Urgent Alert",
+      "target": "alt-42d3c6fc -> acknowledged",
+      "timestamp": "2026-12-19T15:57:47.971Z"
+    },
+    {
+      "id": "aud-8f840ec1",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Updated Urgent Alert",
+      "target": "alt-42d3c6fc -> acknowledged",
+      "timestamp": "2026-12-19T15:57:47.780Z"
+    },
+    {
+      "id": "aud-f93abffa",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Updated Urgent Alert",
+      "target": "alt-42d3c6fc -> acknowledged",
+      "timestamp": "2026-12-19T15:57:47.036Z"
+    },
+    {
+      "id": "aud-7eee2cfb",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Updated Urgent Alert",
+      "target": "alt-42d3c6fc -> acknowledged",
+      "timestamp": "2026-12-19T15:57:44.748Z"
+    },
+    {
+      "id": "aud-a8e83fe2",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Updated Urgent Alert",
+      "target": "alt-42d3c6fc -> in_review",
+      "timestamp": "2026-12-19T15:57:44.538Z"
+    },
+    {
+      "id": "aud-c987e09e",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Updated Urgent Alert",
+      "target": "alt-f5c29ce2 -> resolved",
+      "timestamp": "2026-12-19T15:57:32.084Z"
+    },
+    {
+      "id": "aud-3725e61e",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Demo Role Sign-In",
+      "target": "dr.ananya.reddy@careflow.demo",
+      "timestamp": "2026-12-19T15:57:15.892Z"
+    },
+    {
+      "id": "aud-5482d8e2",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Created Urgent Alert",
+      "target": "alt-f5c29ce2 (high)",
+      "timestamp": "2026-12-19T15:56:39.262Z"
+    },
+    {
+      "id": "aud-4e6f268f",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Auto-Escalated Symptom Alert",
+      "target": "CF-1042 (critical)",
+      "timestamp": "2026-12-19T15:55:55.104Z"
+    },
+    {
+      "id": "aud-a9d82cd3",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T15:54:15.039Z"
+    },
+    {
+      "id": "aud-06e0e9da",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T15:49:31.843Z"
+    },
+    {
+      "id": "aud-4c7b66ad",
+      "actorName": "Kavya Patel",
+      "actorRole": "staff",
+      "action": "Demo Role Sign-In",
+      "target": "kavya.patel@careflow.demo",
+      "timestamp": "2026-12-19T15:49:05.089Z"
+    },
+    {
+      "id": "aud-11feb63a",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Demo Role Sign-In",
+      "target": "dr.ananya.reddy@careflow.demo",
+      "timestamp": "2026-12-19T15:48:46.330Z"
+    },
+    {
+      "id": "aud-8f19e040",
+      "actorName": "Lakshmi Rao",
+      "actorRole": "caregiver",
+      "action": "Demo Role Sign-In",
+      "target": "lakshmi.rao@careflow.demo",
+      "timestamp": "2026-12-19T15:48:03.422Z"
+    },
+    {
+      "id": "aud-f745bdac",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T15:47:48.982Z"
+    },
+    {
+      "id": "aud-250fc79a",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Created Urgent Alert",
+      "target": "alt-2f7e9abd (high)",
+      "timestamp": "2026-12-19T15:47:16.982Z"
+    },
+    {
+      "id": "aud-336e8c06",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Generated AI Handover",
+      "target": "CF-1042",
+      "timestamp": "2026-12-19T15:46:50.096Z"
+    },
+    {
+      "id": "aud-440787f5",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Demo Role Sign-In",
+      "target": "dr.ananya.reddy@careflow.demo",
+      "timestamp": "2026-12-19T15:46:38.430Z"
+    },
+    {
+      "id": "aud-0744b809",
+      "actorName": "Kavya Patel",
+      "actorRole": "staff",
+      "action": "Demo Role Sign-In",
+      "target": "kavya.patel@careflow.demo",
+      "timestamp": "2026-12-19T15:41:40.134Z"
+    },
+    {
+      "id": "aud-dfdcf753",
+      "actorName": "Kavya Patel",
+      "actorRole": "staff",
+      "action": "Demo Role Sign-In",
+      "target": "kavya.patel@careflow.demo",
+      "timestamp": "2026-12-19T15:41:35.315Z"
+    },
+    {
+      "id": "aud-c7060b1d",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Generated AI Handover",
+      "target": "CF-1042",
+      "timestamp": "2026-12-19T15:40:56.554Z"
+    },
+    {
+      "id": "aud-8ea71fc1",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Generated AI Handover",
+      "target": "CF-1042",
+      "timestamp": "2026-12-19T15:40:43.360Z"
+    },
+    {
+      "id": "aud-7226bb48",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Demo Role Sign-In",
+      "target": "dr.ananya.reddy@careflow.demo",
+      "timestamp": "2026-12-19T15:40:25.917Z"
+    },
+    {
+      "id": "aud-98d42958",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Demo Role Sign-In",
+      "target": "arjun.rao@careflow.demo",
+      "timestamp": "2026-12-19T15:36:41.928Z"
+    },
+    {
+      "id": "aud-1",
+      "actorName": "Dr. Ananya Reddy",
+      "actorRole": "doctor",
+      "action": "Reviewed Medical Report",
+      "target": "rep-1 (CF-1042)",
+      "timestamp": "2026-12-19T09:36:41.927Z"
+    },
+    {
+      "id": "aud-2",
+      "actorName": "Arjun Rao",
+      "actorRole": "patient",
+      "action": "Authorized Caregiver Access",
+      "target": "lakshmi.rao@careflow.demo -> CF-1042",
+      "timestamp": "2026-12-14T15:36:41.927Z"
+    },
+    {
+      "id": "aud-3",
+      "actorName": "Kavya Patel",
+      "actorRole": "staff",
+      "action": "Updated Queue Status",
+      "target": "apt-1 (CF-1042) -> checked_in",
+      "timestamp": "2026-12-19T14:36:41.927Z"
+    }
+  ],
+  "chatHistory": {
+    "usr-patient-1": [
+      {
+        "id": "msg-3b064fe1",
+        "role": "user",
+        "text": "Explain my latest blood report in simple words.",
+        "language": "en",
+        "createdAt": "2026-12-19T16:34:49.790Z"
+      },
+      {
+        "id": "msg-84cf2bab",
+        "role": "assistant",
+        "text": "Hello Arjun Rao (CF-1042). Here is a simple explanation of your active selected report, the Comprehensive Lipid & HbA1c Panel (2026-12-18), reviewed by Dr. Ananya Reddy, along with a brief note on your newer CBC report. Simple Explanation of Your 2026-12-18 Report: • Fasting Glucose: 146 mg/dL (Ref 70-100, high) measures your blood sugar after fasting and is above the standard reference range. • HbA1c: 7.4 % (Ref <5.7, high) shows your average blood sugar level over the past 2 to 3 months and is above the typical range. • LDL Cholesterol: 138 mg/dL (Ref <100, high) is commonly called 'bad' cholesterol and is above the preferred limit. • Total Cholesterol: 214 mg/dL (Ref <200) reflects the overall cholesterol in your blood and is above the reference limit. • Triglycerides: 162 mg/dL (Ref <150, high) are a type of blood fat and are slightly above the standard range. • HDL Cholesterol: 44 mg/dL (Ref >40) is commonly called 'good' cholesterol and is within the acceptable range. Brief Note on Your Newer CBC Report (2026-12-19, Not Yet Doctor Reviewed): • White blood cell count and platelets are within normal reference limits, while Hemoglobin is mildly below the adult male reference range at 12.1 g/dL and needs evaluation by your physician. Doctor Note & Safe Next Steps: • Dr. Ananya Reddy reviewed the 2026-12-18 panel and advised continuing your current regimen pending your 2D Echo and discussing dietary glycemic goals at your consultation. • Continue taking your doctor-approved medications as prescribed (Telmisartan 40 mg, Metformin 500 mg SR, and Atorvastatin 10 mg) and do not stop or adjust any dose without medical guidance. • Please remember that all abnormal lab values and clinical decisions require review by a qualified treating doctor (Dr. Ananya Reddy and Dr. Vikram Nair). Questions to Ask Your Doctor: • What specific dietary and blood sugar (glycemic) goals should I aim for before my next checkup? • How do these readings align with my current Metformin 500 mg SR and Atorvastatin 10 mg plan? • When should I repeat my lipid panel, fasting glucose, and HbA1c tests? • Could we also review the mildly low Hemoglobin (12.1 g/dL) from my 2026-12-19 CBC report?",
+        "language": "en",
+        "escalated": false,
+        "suggestedDepartment": "Internal Medicine & Cardiology",
+        "createdAt": "2026-12-19T16:34:49.790Z"
+      },
+      {
+        "id": "msg-d82b443d",
+        "role": "user",
+        "text": "in telugu",
+        "language": "te",
+        "createdAt": "2026-12-19T16:35:46.733Z"
+      },
+      {
+        "id": "msg-5792282b",
+        "role": "assistant",
+        "text": "నమస్కారం Arjun Rao (CF-1042). CareFlow AI ద్వారా Dr. Ananya Reddy సమీక్షించిన మీ Comprehensive Lipid & HbA1c Panel (2026-12-18) రిపోర్ట్ యొక్క సులభమైన వివరణ మరియు మీ కొత్త CBC రిపోర్ట్ గురించి సమాచారం ఇక్కడ ఉంది. మీ 2026-12-18 రిపోర్ట్ సులభమైన వివరణ: • Fasting Glucose: 146 mg/dL (Ref 70-100, ఎక్కువ) – ఇది ఉపవాసం తర్వాత రక్తంలో చక్కెర స్థాయిని చూపిస్తుంది మరియు సాధారణ పరిధి కంటే ఎక్కువగా ఉంది. • HbA1c: 7.4 % (Ref <5.7, ఎక్కువ) – ఇది గత 2 నుండి 3 నెలల సగటు రక్తంలో చక్కెర స్థాయిని తెలియజేస్తుంది మరియు సాధారణ పరిధి కంటే ఎక్కువగా ఉంది. • LDL Cholesterol: 138 mg/dL (Ref <100, ఎక్కువ) – దీనిని సాధారణంగా 'చెడు' కొలెస్ట్రాల్ అంటారు మరియు ఇది ఉండాల్సిన పరిమితి కంటే ఎక్కువగా ఉంది. • Total Cholesterol: 214 mg/dL (Ref <200) – ఇది రక్తంలోని మొత్తం కొలెస్ట్రాల్ స్థాయిని సూచిస్తుంది మరియు సాధారణ పరిమితి కంటే ఎక్కువగా ఉంది. • Triglycerides: 162 mg/dL (Ref <150, ఎక్కువ) – ఇవి రక్తంలోని ఒక రకమైన కొవ్వు పదార్థాలు మరియు సాధారణ పరిధి కంటే కొంచెం ఎక్కువగా ఉన్నాయి. • HDL Cholesterol: 44 mg/dL (Ref >40) – దీనిని సాధారణంగా 'మంచి' కొలెస్ట్రాల్ అంటారు మరియు ఇది ఆమోదయోగ్యమైన పరిధిలోనే ఉంది. మీ కొత్త CBC రిపోర్ట్ (2026-12-19, ఇంకా డాక్టర్ సమీక్షించలేదు) గురించి చిన్న గమనిక: • తెల్ల రక్త కణాలు మరియు ప్లేట్‌లెట్లు సాధారణ పరిధిలో ఉన్నాయి. అయితే Hemoglobin 12.1 g/dL వద్ద పురుషుల సాధారణ పరిధి కంటే కొంచెం తక్కువగా ఉంది. దీనిని మీ డాక్టర్‌తో చర్చించి సరైన మూల్యాంకనం చేయించుకోవాలి. డాక్టర్ గమనిక మరియు సురక్షితమైన తదుపరి చర్యలు: • Dr. Ananya Reddy మీ 2026-12-18 రిపోర్ట్‌ను సమీక్షించి, 2D Echo పూర్తి అయ్యే వరకు ప్రస్తుతం ఉన్న మందులను కొనసాగించమని మరియు సంప్రదింపు సమయంలో ఆహారం మరియు రక్తంలో చక్కెర లక్ష్యాల గురించి చర్చించమని సూచించారు. • డాక్టర్ సూచించిన మందులను (Telmisartan 40 mg, Metformin 500 mg SR, మరియు Atorvastatin 10 mg) క్రమం తప్పకుండా కొనసాగించండి. డాక్టర్ సలహా లేకుండా ఏ మందును ఆపకండి లేదా డోస్ మార్చకండి. • అన్ని అసాధారణ విలువలు మరియు చికిత్సకు సంబంధించిన నిర్ణయాలకు అర్హులైన డాక్టర్ (Dr. Ananya Reddy మరియు Dr. Vikram Nair) సమీక్ష తప్పనిసరి అని దయచేసి గుర్తుంచుకోండి. మీ డాక్టర్‌ను అడగవలసిన ప్రశ్నలు: • నా తదుపరి పరీక్షల లోపు నేను ఎలాంటి ఆహార మరియు రక్తంలో చక్కెర (గ్లైసెమిక్) లక్ష్యాలను పాటించాలి? • ఈ ఫలితాలకు అనుగుణంగా నేను ప్రస్తుతం తీసుకుంటున్న Metformin 500 mg SR మరియు Atorvastatin 10 mg ప్రణాళిక ఎలా పని చేస్తోంది? • నేను లిపిడ్ ప్యానెల్, ఫాస్టింగ్ గ్లూకోజ్ మరియు HbA1c పరీక్షలను మళ్ళీ ఎప్పుడు చేయించుకోవాలి? • నా 2026-12-19 CBC రిపోర్ట్‌లో కొంచెం తక్కువగా ఉన్న Hemoglobin (12.1 g/dL) గురించి కూడా మనం సమీక్షించవచ్చా?",
+        "language": "te",
+        "escalated": false,
+        "suggestedDepartment": "జనరల్ మెడిసిన్ మరియు కార్డియాలజీ",
+        "createdAt": "2026-12-19T16:35:46.733Z"
+      },
+      {
+        "id": "msg-18b8a920",
+        "role": "user",
+        "text": "speak in telugu",
+        "language": "te",
+        "createdAt": "2026-12-19T16:36:25.764Z"
+      },
+      {
+        "id": "msg-6ef7d9ee",
+        "role": "assistant",
+        "text": "తప్పకుండా Arjun Rao (CF-1042). CareFlow AI మీతో ఇకపై తెలుగులోనే మాట్లాడుతుంది. మీకు ఎలా సహాయం చేయగలనో తెలియజేయండి: • మీ 2026-12-18 Comprehensive Lipid & HbA1c Panel రిపోర్ట్ (Fasting Glucose: 146 mg/dL, HbA1c: 7.4 %, LDL Cholesterol: 138 mg/dL, Total Cholesterol: 214 mg/dL, Triglycerides: 162 mg/dL, HDL Cholesterol: 44 mg/dL) గురించి ఏవైనా సందేహాలు ఉంటే అడగవచ్చు. • మీ 2026-12-19 CBC రిపోర్ట్ (Hemoglobin: 12.1 g/dL, ఇంకా డాక్టర్ సమీక్షించలేదు) గురించి మరింత సమాచారం కావాలంటే అడగవచ్చు. • Dr. Ananya Reddy మరియు Dr. Vikram Nair ఆమోదించిన మీ మందులు (Telmisartan 40 mg, Metformin 500 mg SR, Atorvastatin 10 mg) గురించి సులభమైన వివరణ కావాలంటే తెలియజేయండి. • గమనిక: అన్ని అసాధారణ విలువలు మరియు చికిత్సకు సంబంధించిన నిర్ణయాలను తప్పనిసరిగా అర్హులైన మీ డాక్టర్‌తో సమీక్షించుకోండి. డాక్టర్ సలహా లేకుండా మందులను ఆపకండి లేదా డోస్ మార్చకండి.",
+        "language": "te",
+        "escalated": false,
+        "suggestedDepartment": "జనరల్ మెడిసిన్ మరియు కార్డియాలజీ",
+        "createdAt": "2026-12-19T16:36:25.764Z"
+      },
+      {
+        "id": "msg-c492ae63",
+        "role": "user",
+        "text": "How are you?",
+        "language": "te",
+        "createdAt": "2026-12-19T16:48:13.035Z"
+      },
+      {
+        "id": "msg-79e37827",
+        "role": "assistant",
+        "text": "నేను బాగున్నాను, అడిగినందుకు ధన్యవాదాలు Arjun Rao (CF-1042)! CareFlow AI మీకు సహాయం చేయడానికి ఎప్పుడూ సిద్ధంగా ఉంది. మీరు ఎలా ఉన్నారు? ఈరోజు మీకు ఏమైనా నీరసంగా లేదా ఇబ్బందిగా అనిపిస్తోందా? మీ రిపోర్టుల గురించి గానీ, Dr. Ananya Reddy మరియు Dr. Vikram Nair సూచించిన మందుల గురించి గానీ ఏవైనా సందేహాలు ఉంటే నిస్సందేహంగా అడగండి.",
+        "language": "te",
+        "escalated": false,
+        "suggestedDepartment": "",
+        "createdAt": "2026-12-19T16:48:13.035Z"
+      }
+    ]
+  },
+  "systemConfig": {
+    "emergencyHelpline": "108 / +91 40 2345 6789",
+    "hospitalName": "CareFlow Multi-Specialty Hospital",
+    "defaultWaitPerPatientMin": 12,
+    "enableAutoAlertEscalation": true
+  }
+}
