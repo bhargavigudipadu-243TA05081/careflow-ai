@@ -1,0 +1,16 @@
+CAREFLOW AI LOGIN FLOW
+
+1. First choose a domain: Patient, Doctor, Admin, Hospital Staff, or Caregiver.
+2. Patient: choose Login or Create account. Patient self-registration asks for full name, password, and confirmation. Email is optional but recommended for future password recovery. A unique Patient ID is generated at registration.
+3. Doctor, Admin, Hospital Staff, and Caregiver: use hospital-issued credentials. They cannot self-register from this page.
+
+DEMO HOSPITAL CREDENTIALS (testing only)
+Admin: admin / admin123
+Doctor: doctor / doctor123
+Hospital Staff: staff / staff123
+Caregiver: caregiver / caregiver123
+
+Patient accounts are created through the Create account form and stored in the local SQLite database. Patient passwords are hashed using PBKDF2-HMAC-SHA256.
+
+IMPORTANT
+This is a hackathon/demo authentication flow. The non-patient demo credentials are hardcoded for testing, email verification and password recovery are not implemented, and Streamlit Cloud local SQLite storage is not suitable for durable multi-user production use. Use synthetic data only until production authentication, persistent database hosting, and backend authorization are configured.
