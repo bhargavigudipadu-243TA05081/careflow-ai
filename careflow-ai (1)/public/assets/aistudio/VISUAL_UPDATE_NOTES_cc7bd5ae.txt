@@ -1,0 +1,9 @@
+CARE FLOW AI - VISUAL UPDATE
+
+This update makes the existing module-specific healthcare photographs visible across the dashboard.
+- The login hero retains its healthcare photo.
+- Each selected module uses its own background photograph from DOMAIN_VISUALS.
+- The dark overlay has been softened so the photographs are more visible.
+- Glass panels remain dark enough for text readability.
+
+Internet access is required to load the Unsplash photographs. If a photo does not load, the dark gradient fallback remains.

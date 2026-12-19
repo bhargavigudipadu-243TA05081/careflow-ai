@@ -1,0 +1,6 @@
+{
+  "name": "CareFlow AI",
+  "description": "CareFlow AI – Intelligent Hospital Journey and Continuity-of-Care Management. Care that moves with you.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
